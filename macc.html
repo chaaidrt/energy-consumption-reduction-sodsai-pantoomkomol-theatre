@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MACC คำนวณยังไง · Energy Consumption Reduction</title>
+<meta name="description" content="วิธีคำนวณต้นทุนการลด CO₂ (MACC) และสมมติฐานที่ใช้ · Capstone 2107491">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap">
+<style>
+/* VOICE a patient tutor walking a classmate through one calculation
+   IDEA a worked-solution sheet: the big formula, then each ingredient, then one full example
+   PICTURE formula cards with each term colour-coded to where it is explained
+   COLOUR same programme palette as the main page: plum, magenta, saffron, teal
+   TYPE Kanit headings + IBM Plex Sans Thai body; tabular numbers
+   LAYOUT single reading column ~760px, wide tables scroll; phone: stacks */
+:root{color-scheme:light dark;--bg:light-dark(#faf7fd,#07050d);--panel:light-dark(#ffffff,#100c1a);--ink:light-dark(#1d0b3b,#e6e1ee);--muted:light-dark(#5d5378,#b0a6c6);--line:light-dark(#e7e0f2,#241d33);--plum:#1d0b3b;--mag:#e5136b;--saf:#f6a31a;--teal:#14a8a3;--blue:#3b6fe0;--soft:light-dark(#f3eefb,#0d0916)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.75 'IBM Plex Sans Thai',system-ui,sans-serif}
+h1,h2,h3{font-family:'Kanit','IBM Plex Sans Thai',sans-serif;line-height:1.2;margin:0;font-weight:700}
+html[data-l=en] [lang=th],html[data-l=th] [lang=en]{display:none!important}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px max(4vw,16px);background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.back{font:600 15px 'Kanit',sans-serif;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel)}
+.back:hover{border-color:var(--mag)}
+.tools{margin-left:auto;display:flex;gap:8px}
+.thm,.lang button{min-height:42px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:700 14px 'IBM Plex Sans Thai',sans-serif;cursor:pointer}
+.thm{min-width:44px;border-radius:999px;font-size:18px}
+.lang{display:flex}.lang button{min-width:52px}.lang button:first-child{border-radius:999px 0 0 999px}.lang button:last-child{border-radius:0 999px 999px 0;border-left:0}
+.lang button[aria-pressed=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
+:root[data-theme=dark] .lang button[aria-pressed=true]{background:var(--saf);color:var(--plum);border-color:var(--saf)}
+.hero{background:linear-gradient(135deg,#1d0b3b,#4a1670 60%,#8c0f4a);color:#fff;padding:clamp(40px,6vw,72px) max(4vw,16px)}
+.hero .in,.wrap{max-width:820px;margin:0 auto}
+.hero .k{font:600 15px 'Kanit',sans-serif;color:var(--saf)}
+.hero h1{font-size:clamp(32px,5vw,52px);margin:6px 0 12px;text-wrap:balance}
+.hero p{margin:0;color:#e3dcf3;max-width:60ch}
+main{padding:0 max(4vw,16px) 60px}
+section{margin-top:52px}
+h2{font-size:clamp(24px,3vw,31px);margin-bottom:14px;display:flex;gap:12px;align-items:baseline}
+h2 .n{font:700 15px 'Kanit',sans-serif;color:#fff;background:var(--mag);border-radius:8px;padding:1px 10px;flex:none;transform:translateY(-4px)}
+h3{font-size:20px;margin:22px 0 8px}
+p{margin:0 0 12px}
+.big{background:var(--panel);border:2px solid var(--mag);border-radius:20px;padding:22px;text-align:center;margin:18px 0}
+.big .f{font:600 clamp(19px,2.6vw,26px)/1.5 'Kanit',sans-serif}
+.frac{display:inline-grid;vertical-align:middle;text-align:center;margin:0 6px}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 8px 2px}
+.frac>span:last-child{padding:2px 8px 0}
+.c1{color:var(--blue)}.c2{color:var(--teal)}.c3{color:#d98400}
+.legend3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;text-align:left;font-size:15px}
+.legend3 div{border-top:4px solid;padding-top:8px}
+.legend3 .c1{border-color:var(--blue)}.legend3 .c2{border-color:var(--teal)}.legend3 .c3{border-color:#d98400}
+.legend3 b{display:block;font-family:'Kanit',sans-serif}
+.legend3 span{color:var(--ink)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:14px 0}
+.box.tip{background:var(--soft);border-left:5px solid var(--saf)}
+.box.warn{border-left:5px solid var(--mag)}
+.eq{font:600 18px/1.6 'Kanit',sans-serif;background:var(--soft);border-radius:12px;padding:10px 14px;margin:8px 0;overflow-x:auto}
+.steps{display:grid;gap:12px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.step .d{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 20px 'Kanit',sans-serif;color:#fff}
+.step h3{margin:4px 0 6px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--muted);background:var(--soft)}
+td.r,th.r{text-align:right}
+tr:last-child td{border-bottom:0}
+tr.cut td{color:var(--muted)}
+.neg{color:var(--teal);font-weight:700}.pos{color:var(--mag);font-weight:700}
+.pl{display:inline-block;font:700 12px 'Kanit',sans-serif;padding:1px 8px;border-radius:5px;color:#fff}
+.pA{background:var(--teal)}.pB{background:var(--blue)}.pC{background:var(--mag)}.pX{background:#8a8199}
+.calc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:16px}
+.calc dt{color:var(--muted)}.calc dd{margin:0}.calc dd.num{white-space:normal}
+.ans{font:800 26px 'Kanit',sans-serif;color:var(--teal);margin-top:8px}
+.ans.p{color:var(--mag)}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:26px;font:700 16px 'Kanit',sans-serif;color:var(--plum);background:var(--saf);padding:10px 22px;border-radius:999px;text-decoration:none;min-height:46px}
+footer{background:light-dark(var(--plum),#05030a);color:#cfc5e6;font-size:13px;padding:28px max(4vw,16px)}
+footer .wrap{max-width:820px}
+ul{padding-left:1.2em;margin:6px 0 12px}li{margin:4px 0}
+@media(max-width:640px){.legend3,.read{grid-template-columns:minmax(0,1fr)}body{font-size:16px}table{font-size:14px}th,td{padding:8px}.step{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="top">
+<a class="back" href="./#planner"><span aria-hidden="true">←</span><span lang="th">กลับไปหน้าแปลน</span><span lang="en">Back to the planner</span></a>
+<div class="tools"><button class="thm" id="thm" type="button"></button><div class="lang" role="group" aria-label="Language"><button data-l="th">ไทย</button><button data-l="en">EN</button></div></div>
+</div>
+
+<header class="hero"><div class="in">
+<div class="k">MACC · Marginal Abatement Cost Curve</div>
+<h1 lang="th">กราฟ MACC คำนวณยังไง</h1><h1 lang="en">How the MACC is calculated</h1>
+<p lang="th">MACC บอกว่าแต่ละมาตรการ <b>ลด CO₂ ได้ 1 ตัน ต้องจ่ายกี่บาท</b> ถ้าค่าติดลบ แปลว่าทำแล้วได้เงินคืนจากค่าไฟมากกว่าเงินที่ลงไป หน้านี้อธิบายสูตร สมมติฐาน และตัวอย่างคำนวณแบบทีละขั้น</p>
+<p lang="en">A MACC shows what each measure <b>costs per tonne of CO₂ avoided</b>. A negative value means the electricity savings pay back more than the investment. This page walks through the formula, the assumptions and a worked example.</p>
+</div></header>
+
+<main><div class="wrap">
+
+<section>
+<h2><span class="n">1</span><span lang="th">สูตรหลัก</span><span lang="en">The formula</span></h2>
+<div class="big"><div class="f">MAC =
+<span class="frac"><span><span class="c1"><span lang="th">ต้นทุนรายปี</span><span lang="en">Annual cost</span></span> − <span class="c2"><span lang="th">ค่าไฟที่ประหยัด/ปี</span><span lang="en">Money saved/yr</span></span></span><span class="c3"><span lang="th">CO₂ ที่ลดได้/ปี</span><span lang="en">CO₂ avoided/yr</span></span></span>
+<span style="font-size:.7em;color:var(--muted)" class="num">(<span lang="th">บาท</span><span lang="en">THB</span>/tCO₂)</span></div>
+<div class="legend3">
+<div class="c1"><b lang="th">ต้นทุนรายปี</b><b lang="en">Annual cost</b><span lang="th">เงินลงทุนก้อนแรก เฉลี่ยออกเป็นรายปีตลอดอายุอุปกรณ์ (ข้อ 2 ขั้นที่ 2)</span><span lang="en">The up-front cost spread over the equipment life (step 2)</span></div>
+<div class="c2"><b lang="th">ค่าไฟที่ประหยัด/ปี</b><b lang="en">Money saved / yr</b><span lang="th">kWh ที่ลดได้ × ค่าไฟ 6.4 บาท (ขั้นที่ 3)</span><span lang="en">kWh saved × 6.4 THB (step 3)</span></div>
+<div class="c3"><b lang="th">CO₂ ที่ลดได้/ปี</b><b lang="en">CO₂ avoided / yr</b><span lang="th">kWh ที่ลดได้ × 0.475 ÷ 1000 (ขั้นที่ 4)</span><span lang="en">kWh saved × 0.475 ÷ 1000 (step 4)</span></div>
+</div></div>
+<p lang="th">พูดง่าย ๆ คือ <b>"ทุกปีเราจ่ายค่าเครื่องเท่าไร ได้ค่าไฟคืนเท่าไร ส่วนต่างนั้นหารด้วย CO₂ ที่ลดได้"</b></p>
+<p lang="en">In plain words: <b>"each year, what we pay for the equipment minus what we get back on the bill, divided by the CO₂ we avoid."</b></p>
+<div class="read">
+<div class="box tip"><b lang="th">MAC ติดลบ (−)</b><b lang="en">Negative MAC (−)</b><br><span lang="th">ค่าไฟที่ประหยัดได้มากกว่าต้นทุนรายปี ทำแล้ว<b>ได้กำไร</b> และลด CO₂ ไปด้วย ยิ่งติดลบมาก ยิ่งคุ้ม</span><span lang="en">Savings exceed the annual cost: the measure <b>makes money</b> and cuts CO₂. The more negative, the better.</span></div>
+<div class="box warn"><b lang="th">MAC เป็นบวก (+)</b><b lang="en">Positive MAC (+)</b><br><span lang="th">ต้อง<b>จ่ายเพิ่ม</b>เพื่อลด CO₂ ตัวเลขบอกว่าลด 1 ตันต้องจ่ายกี่บาท</span><span lang="en">We <b>pay extra</b> to cut CO₂. The number is the price per tonne.</span></div>
+</div>
+</section>
+
+<section>
+<h2><span class="n">2</span><span lang="th">คำนวณทีละขั้น</span><span lang="en">Step by step</span></h2>
+<div class="steps">
+<div class="step"><div class="d" style="background:var(--plum)">1</div><div>
+<h3 lang="th">หาว่ามาตรการลดไฟได้กี่ kWh ต่อปี</h3><h3 lang="en">kWh saved per year</h3>
+<p lang="th">คิดแยกตามกลุ่มเครื่อง (แอร์ติดผนัง, AHU, FA) และ<b>คิดต่อกันเป็นลำดับ</b> M3 → M6 → M4 → M5 → M1 → M2 → M7 มาตรการหลังคิดจากไฟที่เหลือหลังทำมาตรการก่อนหน้าแล้ว จึงไม่นับผลประหยัดซ้ำ (วิธีคิดของแต่ละมาตรการอยู่ในข้อ 4)</p>
+<p lang="en">Calculated per equipment group (wall units, AHU, FA) and <b>in sequence</b> M3 → M6 → M4 → M5 → M1 → M2 → M7. Each measure works on the electricity left after the previous ones, so nothing is counted twice (details in section 4).</p>
+<div class="box tip" style="margin:6px 0 0"><span lang="th"><b>ทำไมต้องคิดต่อกัน?</b> เช่น ถ้าเปลี่ยนแอร์ติดผนังเป็นรุ่นประหยัดไฟ (M1) ไปแล้ว การปิดแอร์ตอนห้องว่าง (M5) จะประหยัดได้น้อยลง เพราะแอร์ใหม่กินไฟน้อยกว่าเดิมอยู่แล้ว ถ้าเอาผลของแต่ละมาตรการมาบวกกันตรง ๆ จะได้ตัวเลขเกินจริง</span><span lang="en"><b>Why in sequence?</b> Once the wall units are replaced (M1), switching them off in idle hours saves less because the new units already draw less power. Simply adding each measure's stand-alone saving would overstate the total.</span></div>
+</div></div>
+<div class="step"><div class="d" style="background:var(--blue)">2</div><div>
+<h3 lang="th">เฉลี่ยเงินลงทุนเป็นรายปี (CRF)</h3><h3 lang="en">Spread the investment over the life (CRF)</h3>
+<div class="eq"><span lang="th">ต้นทุนรายปี = เงินลงทุน × CRF</span><span lang="en">Annual cost = Investment × CRF</span></div>
+<div class="eq">CRF = <span class="frac"><span>r</span><span>1 − (1 + r)<sup>−n</sup></span></span> &nbsp;<span style="font-size:.8em;color:var(--muted)">r = 5%, n = <span lang="th">อายุ (ปี)</span><span lang="en">life (years)</span></span></div>
+<p lang="th"><b>CRF (Capital Recovery Factor)</b> แปลงเงินก้อนเดียวเป็น "ค่างวดรายปี" เหมือนผ่อนของโดยมีดอกเบี้ย 5% ไปจนหมดอายุเครื่อง เหตุที่ไม่เอาเงินลงทุนไปหารจำนวนปีตรง ๆ เพราะเงินวันนี้มีค่ามากกว่าเงินในอนาคต ถ้าไม่ลงทุน เงินก้อนนี้เอาไปทำอย่างอื่นได้</p>
+<p lang="en"><b>CRF (Capital Recovery Factor)</b> turns a lump sum into an equal yearly instalment, like a loan at 5% repaid over the equipment's life. We don't just divide by the number of years because money today is worth more than money later: it could have been used for something else.</p>
+<div class="scroll" style="margin-top:8px"><table>
+<tr><th lang="th">อายุ</th><th lang="en">Life</th><th lang="th">มาตรการ</th><th lang="en">Measures</th><th class="r">CRF</th><th lang="th" class="r">ลงทุน 100,000 บาท = ต่อปี</th><th lang="en" class="r">100,000 THB = per year</th></tr>
+<tr><td>15 <span lang="th">ปี</span><span lang="en">y</span></td><td>M1, M2</td><td class="r num">0.0963</td><td class="r num">9,634</td></tr>
+<tr><td>10 <span lang="th">ปี</span><span lang="en">y</span></td><td>M4, M5, M7</td><td class="r num">0.1295</td><td class="r num">12,950</td></tr>
+<tr><td>5 <span lang="th">ปี</span><span lang="en">y</span></td><td>M3, M6</td><td class="r num">0.2310</td><td class="r num">23,097</td></tr>
+</table></div>
+</div></div>
+<div class="step"><div class="d" style="background:var(--teal)">3</div><div>
+<h3 lang="th">ค่าไฟที่ประหยัดได้ต่อปี</h3><h3 lang="en">Money saved per year</h3>
+<div class="eq"><span lang="th">ค่าไฟที่ประหยัด = kWh ที่ลดได้ × 6.4 บาท/kWh</span><span lang="en">Money saved = kWh saved × 6.4 THB/kWh</span></div>
+</div></div>
+<div class="step"><div class="d" style="background:#d98400">4</div><div>
+<h3 lang="th">CO₂ ที่ลดได้ต่อปี</h3><h3 lang="en">CO₂ avoided per year</h3>
+<div class="eq">tCO₂ = <span lang="th">kWh ที่ลดได้</span><span lang="en">kWh saved</span> × 0.4750 kgCO₂/kWh ÷ 1000</div>
+<p lang="th">0.4750 คือค่าการปล่อย CO₂ ต่อไฟฟ้า 1 หน่วยของระบบไฟฟ้า (grid emission factor) หาร 1000 เพื่อแปลงหน่วยกิโลกรัมเป็นตัน</p>
+<p lang="en">0.4750 is the grid emission factor (kg CO₂ per kWh); ÷1000 converts kg to tonnes.</p>
+</div></div>
+<div class="step"><div class="d" style="background:var(--mag)">5</div><div>
+<h3 lang="th">แทนค่าในสูตร แล้ววาดกราฟ</h3><h3 lang="en">Plug in and draw</h3>
+<p lang="th">เอาผลจากขั้นที่ 2–4 ใส่สูตรในข้อ 1 แล้ววาดกราฟ โดย<b>เรียงแท่งจาก MAC ต่ำไปสูง</b> ให้<b>ความกว้างแท่ง = tCO₂ ที่ลดได้ต่อปี</b> และ<b>ความสูงแท่ง = MAC</b></p>
+<p lang="en">Put steps 2–4 into the formula, then draw the bars <b>sorted from lowest to highest MAC</b>, with <b>width = tCO₂ avoided per year</b> and <b>height = MAC</b>.</p>
+</div></div>
+</div>
+</section>
+
+<section>
+<h2><span class="n">3</span><span lang="th">สมมติฐานที่ใช้</span><span lang="en">Assumptions</span></h2>
+<div class="scroll"><table>
+<tr><th lang="th">ตัวแปร</th><th lang="en">Input</th><th lang="th">ค่าที่ใช้</th><th lang="en">Value</th><th lang="th">ที่มา / เหตุผล</th><th lang="en">Source / reason</th></tr>
+<tr><td lang="th">ไฟแอร์ทั้งหมด</td><td lang="en">AC electricity</td><td class="num">121,251 kWh/<span lang="th">ปี</span><span lang="en">yr</span></td><td lang="th">ประมาณจากบิลค่าไฟ FY2025 (ทั้งโรงละคร 191,536 kWh/ปี)</td><td lang="en">Estimated from the FY2025 bill (whole theatre 191,536 kWh/yr)</td></tr>
+<tr><td lang="th">แบ่งตามกลุ่มเครื่อง</td><td lang="en">Split by group</td><td class="num">AHU 69,140<br>FA 16,110<br><span lang="th">แอร์ติดผนัง</span><span lang="en">Wall</span> 36,000</td><td lang="th">แอร์ติดผนัง = ~600 ชม.ห้อง/เดือน (ชั่วโมงจอง พ.ย. 2569 + pre-cool 30 นาที) × 2 เครื่อง × 3.0 kW × 10 เดือน ส่วนที่เหลือแบ่งให้ AHU กับ FA</td><td lang="en">Wall units = ~600 room-h/month (Nov 2569 bookings + 30 min pre-cool) × 2 units × 3.0 kW × 10 months; the rest split between AHU and FA</td></tr>
+<tr><td lang="th">ค่าไฟ</td><td lang="en">Tariff</td><td class="num">6.4 <span lang="th">บาท</span><span lang="en">THB</span>/kWh</td><td lang="th">ค่าไฟเฉลี่ยต่อหน่วยที่ใช้ทั้งรายงาน ในหน้าแปลนปรับได้ 4–7 บาท</td><td lang="en">Average unit price used throughout the report; adjustable 4–7 THB on the planner</td></tr>
+<tr><td lang="th">ค่าการปล่อย CO₂</td><td lang="en">Emission factor</td><td class="num">0.4750 kgCO₂/kWh</td><td lang="th">grid emission factor ของไฟฟ้าที่ใช้ทั้งรายงาน</td><td lang="en">Grid emission factor used throughout the report</td></tr>
+<tr><td lang="th">อัตราคิดลด</td><td lang="en">Discount rate</td><td class="num">5%</td><td lang="th">ทีมเลือกใช้เป็นค่ากลาง ถ้าใช้ค่าสูงขึ้น มาตรการที่ลงทุนเยอะ (M2) จะคุ้มน้อยลง</td><td lang="en">Team's mid-range choice; a higher rate makes capital-heavy measures (M2) look worse</td></tr>
+<tr><td lang="th">อายุแอร์ใหม่</td><td lang="en">New AC life</td><td class="num">15 <span lang="th">ปี</span><span lang="en">y</span></td><td lang="th">M1, M2 · อายุใช้งานโดยประมาณของแอร์ (เครื่องเดิมใช้มา 17–18 ปีแล้ว)</td><td lang="en">M1, M2 · typical AC service life (the current units are 17–18 years old)</td></tr>
+<tr><td lang="th">อายุระบบควบคุม/ฟิล์ม</td><td lang="en">Controls / film life</td><td class="num">10 <span lang="th">ปี</span><span lang="en">y</span></td><td lang="th">M4, M5, M7 · อายุโดยประมาณของอุปกรณ์อิเล็กทรอนิกส์และฟิล์ม</td><td lang="en">M4, M5, M7 · estimated life of electronics and film</td></tr>
+<tr><td lang="th">อายุ SOP/ซีล</td><td lang="en">SOP / seal life</td><td class="num">5 <span lang="th">ปี</span><span lang="en">y</span></td><td lang="th">M3, M6 · ยางซีลเสื่อมตามเวลา และ SOP ควรทบทวนทุก ๆ 5 ปี</td><td lang="en">M3, M6 · seals wear out and the SOP should be reviewed every 5 years</td></tr>
+<tr><td lang="th">เงินลงทุน</td><td lang="en">Investment</td><td lang="th">ตามตารางข้อ 6</td><td lang="en">see section 6</td><td lang="th">จากราคาสินค้าและใบเสนอราคา M2 รวมค่าติดตั้งและค่าเผื่อ 10% (รอใบเสนอราคาจริง)</td><td lang="en">List prices and quotations; M2 includes installation and 10% contingency (awaiting final quotes)</td></tr>
+</table></div>
+<div class="box warn"><b lang="th">สิ่งที่ยังไม่ได้รวมในการคำนวณ</b><b lang="en">Not included</b>
+<ul lang="th"><li>ค่าบำรุงรักษารายปีที่อาจเปลี่ยนไป</li><li>ค่าไฟที่อาจขึ้นในอนาคต (ถ้าขึ้น ทุกมาตรการจะคุ้มขึ้น)</li><li>มูลค่าซากของเครื่องเก่า และค่ากำจัดน้ำยา R22</li><li>CO₂ จากการผลิตและขนส่งเครื่องใหม่ (embodied carbon)</li></ul>
+<ul lang="en"><li>Changes in yearly maintenance cost</li><li>Future tariff increases (these would make every measure better)</li><li>Salvage value of old units and R22 disposal</li><li>Embodied carbon of new equipment</li></ul></div>
+</section>
+
+<section>
+<h2><span class="n">4</span><span lang="th">แต่ละมาตรการลดได้กี่ kWh</span><span lang="en">kWh saved by each measure</span></h2>
+<p lang="th">ตัวเลขในตารางเป็นกรณีทำครบทุกมาตรการ (Plan A+B+C) โดยคิดต่อกันตามลำดับในตาราง</p>
+<p lang="en">Figures are for the full Plan A+B+C, calculated in the order shown.</p>
+<div class="scroll"><table>
+<tr><th>#</th><th lang="th">วิธีคิด</th><th lang="en">How it is estimated</th><th class="r">kWh/<span lang="th">ปี</span><span lang="en">yr</span></th></tr>
+<tr><td><span class="pl pA">A</span> <b>M3</b></td><td lang="th"><b>ปรับอุณหภูมิช่วงห้องว่าง:</b> 121,251 × 20% ของชั่วโมงที่ห้องว่าง × ปรับขึ้น 2.5 °C × ประหยัด 4% ต่อ 1 °C = 2,425<br><b>ลดเวลา pre-cool</b> จาก 30 เหลือ 20 นาที: ≈ 920<br><small>(ตัวเลข 4%/°C อ้างอิง กฟผ. ที่ระบุว่าประหยัดได้ 3–5% ต่อ 1 °C)</small></td><td lang="en"><b>Setback in idle hours:</b> 121,251 × 20% idle hours × 2.5 °C × 4% per °C = 2,425<br><b>Shorter pre-cool</b> 30 → 20 min: ≈ 920<br><small>(4%/°C from EGAT guidance of 3–5% per °C)</small></td><td class="r num">3,345</td></tr>
+<tr><td><span class="pl pA">A</span> <b>M6</b></td><td lang="th"><b>ซีลรอยรั่วประตูและหน้าต่าง</b> ห้อง 609–611: ไฟแอร์ติดผนังที่เหลือ × 0.5703 × (ภาระความร้อนที่ลดได้ 195 W ÷ 20,531 W) ค่าตัวคูณทั้งหมดมาจากการวิเคราะห์ H3</td><td lang="en"><b>Seal door/window leaks</b> in 609–611: remaining wall-unit kWh × 0.5703 × (195 W load removed ÷ 20,531 W), factors from the H3 analysis</td><td class="r num">186</td></tr>
+<tr><td><span class="pl pB">B</span> <b>M4</b></td><td lang="th"><b>เปิด FA ทีละตัวตามจำนวนคน:</b> ไฟของ FA × 30% เพราะ FA จ่ายอากาศภายนอก 4,900 cfm แต่เกณฑ์ ASHRAE 62.1 ต้องการแค่ ~1,250 cfm ตอนผู้ชมเต็ม และ ~350 cfm ตอนซ้อม</td><td lang="en"><b>FA staging:</b> FA kWh × 30%. FA supplies 4,900 cfm; ASHRAE 62.1 needs ~1,250 cfm at a full house and ~350 cfm in rehearsal</td><td class="r num">4,736</td></tr>
+<tr><td><span class="pl pB">B</span> <b>M5</b></td><td lang="th"><b>Sensor + แจ้งเตือน LINE:</b> ถ้าปิดแอร์ทุกครั้งที่ห้องว่างเกิน 2 ชม. จะประหยัดได้สูงสุด 5,370 kWh แต่ระบบนี้แค่แจ้งเตือนให้เจ้าหน้าที่ไปปิดเอง จึงใช้ ~45% = 2,400 แล้วคูณ 0.9 เพราะบางส่วนซ้อนกับ M3</td><td lang="en"><b>Sensor + LINE alert:</b> switching off in every idle gap ≥2 h would save up to 5,370 kWh; alert-only, so ~45% = 2,400, then × 0.9 for overlap with M3</td><td class="r num">2,160</td></tr>
+<tr><td><span class="pl pB">B</span> <b>M1</b></td><td lang="th"><b>เปลี่ยนแอร์ติดผนัง:</b> ไฟแอร์ติดผนังที่เหลือ × (1 − 1.02 ÷ 5.5) = × 81.5% เพราะ COP ปัจจุบัน 1.02 และ COP ของเครื่องใหม่ 5.5</td><td lang="en"><b>New wall units:</b> remaining wall kWh × (1 − 1.02 ÷ 5.5) = × 81.5% (COP now 1.02, new 5.5)</td><td class="r num">26,077</td></tr>
+<tr><td><span class="pl pC">C</span> <b>M2</b></td><td lang="th"><b>เปลี่ยน AHU + FA:</b> ไฟ AHU ที่เหลือ × (1 − 1.60 ÷ 3.28) บวกไฟ FA ที่เหลือ × (1 − 2.07 ÷ 3.40)</td><td lang="en"><b>New AHU + FA:</b> remaining AHU kWh × (1 − 1.60 ÷ 3.28) + remaining FA kWh × (1 − 2.07 ÷ 3.40)</td><td class="r num">39,028</td></tr>
+<tr><td><span class="pl pC">C</span> <b>M7</b></td><td lang="th"><b>ติดฟิล์ม 3M P18:</b> ไฟแอร์ติดผนังที่เหลือหลังเปลี่ยนเครื่องแล้ว (5,937) × 0.5703 × (ภาระความร้อนที่ลดได้ 1,751 W ÷ 6,136 W) ได้น้อยเพราะแอร์ใหม่กินไฟน้อยอยู่แล้ว</td><td lang="en"><b>3M P18 film:</b> remaining wall kWh after M1 (5,937) × 0.5703 × (1,751 W ÷ 6,136 W); small because the new units already use little power</td><td class="r num">966</td></tr>
+<tr><td colspan="2"><b lang="th">รวม (ไฟแอร์ลดลง 63.1%)</b><b lang="en">Total (63.1% of AC)</b></td><td class="r num"><b>76,498</b></td></tr>
+</table></div>
+</section>
+
+<section>
+<h2><span class="n">5</span><span lang="th">ตัวอย่างคำนวณเต็ม ๆ</span><span lang="en">Worked examples</span></h2>
+<div class="box">
+<h3 style="margin-top:0"><span class="pl pB">B</span> M1 <span lang="th">เปลี่ยนแอร์ติดผนัง 10 เครื่อง</span><span lang="en">replace 10 wall units</span></h3>
+<dl class="calc">
+<dt class="c1" lang="th">ต้นทุนรายปี</dt><dt class="c1" lang="en">Annual cost</dt><dd class="num">390,000 × 0.0963 = <b>37,573</b></dd>
+<dt class="c2" lang="th">ค่าไฟที่ประหยัด</dt><dt class="c2" lang="en">Money saved</dt><dd class="num">26,077 kWh × 6.4 = <b>166,891</b></dd>
+<dt class="c3" lang="th">CO₂ ที่ลดได้</dt><dt class="c3" lang="en">CO₂ avoided</dt><dd class="num">26,077 × 0.475 ÷ 1000 = <b>12.39 t</b></dd>
+</dl>
+<div class="eq">MAC = (37,573 − 166,891) ÷ 12.39</div>
+<div class="ans num">= −10,440 <span style="font-size:.6em" lang="th">บาท/tCO₂</span><span style="font-size:.6em" lang="en">THB/tCO₂</span></div>
+<p style="margin:6px 0 0" lang="th">ค่าไฟที่ประหยัดได้ต่อปีมากกว่าค่างวดรายปีของเครื่องเกือบ 4.5 เท่า ลด CO₂ ได้ 1 ตัน และยังได้เงินคืน 10,440 บาท</p>
+<p style="margin:6px 0 0" lang="en">Yearly savings are ~4.5× the yearly instalment: every tonne cut also returns 10,440 THB.</p>
+</div>
+<div class="box">
+<h3 style="margin-top:0"><span class="pl pC">C</span> M7 <span lang="th">ติดฟิล์ม 3M P18</span><span lang="en">3M P18 window film</span></h3>
+<dl class="calc">
+<dt class="c1" lang="th">ต้นทุนรายปี</dt><dt class="c1" lang="en">Annual cost</dt><dd class="num">156,950 × 0.1295 = <b>20,326</b></dd>
+<dt class="c2" lang="th">ค่าไฟที่ประหยัด</dt><dt class="c2" lang="en">Money saved</dt><dd class="num">966 kWh × 6.4 = <b>6,184</b></dd>
+<dt class="c3" lang="th">CO₂ ที่ลดได้</dt><dt class="c3" lang="en">CO₂ avoided</dt><dd class="num">966 × 0.475 ÷ 1000 = <b>0.46 t</b></dd>
+</dl>
+<div class="eq">MAC = (20,326 − 6,184) ÷ 0.46</div>
+<div class="ans p num">= +30,813 <span style="font-size:.6em" lang="th">บาท/tCO₂</span><span style="font-size:.6em" lang="en">THB/tCO₂</span></div>
+<p style="margin:6px 0 0" lang="th">ค่าไฟที่ประหยัดได้ยังไม่พอจ่ายค่าฟิล์ม แต่ฟิล์มช่วยให้ห้อง 609/611 เย็นขึ้นตอนบ่าย ซึ่งเป็นปัญหาความสบายที่พบใน H3 จึงยังเก็บไว้ใน Plan C</p>
+<p style="margin:6px 0 0" lang="en">Savings don't cover the film, but it keeps 609/611 cooler in the afternoon (the comfort issue found in H3), so it stays in Plan C.</p>
+</div>
+</section>
+
+<section>
+<h2><span class="n">6</span><span lang="th">ผลทุกมาตรการ</span><span lang="en">All results</span></h2>
+<div class="scroll"><table>
+<tr><th>#</th><th class="r" lang="th">ลงทุน (บาท)</th><th class="r" lang="en">Cost (THB)</th><th class="r" lang="th">อายุ</th><th class="r" lang="en">Life</th><th class="r" lang="th">ต้นทุน/ปี</th><th class="r" lang="en">Cost/yr</th><th class="r" lang="th">ประหยัด/ปี</th><th class="r" lang="en">Saved/yr</th><th class="r">tCO₂/<span lang="th">ปี</span><span lang="en">yr</span></th><th class="r" lang="th">MAC (บาท/t)</th><th class="r" lang="en">MAC (THB/t)</th></tr>
+<tr><td><span class="pl pA">A</span> M3</td><td class="r num">3,000</td><td class="r">5</td><td class="r num">693</td><td class="r num">21,408</td><td class="r num">1.59</td><td class="r num neg">−13,038</td></tr>
+<tr><td><span class="pl pB">B</span> M1</td><td class="r num">390,000</td><td class="r">15</td><td class="r num">37,573</td><td class="r num">166,891</td><td class="r num">12.39</td><td class="r num neg">−10,440</td></tr>
+<tr><td><span class="pl pB">B</span> M4</td><td class="r num">70,000</td><td class="r">10</td><td class="r num">9,065</td><td class="r num">30,313</td><td class="r num">2.25</td><td class="r num neg">−9,444</td></tr>
+<tr><td><span class="pl pA">A</span> M6</td><td class="r num">2,250</td><td class="r">5</td><td class="r num">520</td><td class="r num">1,191</td><td class="r num">0.09</td><td class="r num neg">−7,595</td></tr>
+<tr><td><span class="pl pB">B</span> M5</td><td class="r num">80,000</td><td class="r">10</td><td class="r num">10,360</td><td class="r num">13,824</td><td class="r num">1.03</td><td class="r num neg">−3,376</td></tr>
+<tr><td><span class="pl pC">C</span> M2</td><td class="r num">2,367,200</td><td class="r">15</td><td class="r num">228,061</td><td class="r num">249,779</td><td class="r num">18.54</td><td class="r num neg">−1,171</td></tr>
+<tr><td><span class="pl pC">C</span> M7</td><td class="r num">156,950</td><td class="r">10</td><td class="r num">20,326</td><td class="r num">6,184</td><td class="r num">0.46</td><td class="r num pos">+30,813</td></tr>
+<tr class="cut"><td><span class="pl pX">✕</span> M8</td><td class="r num">33,875</td><td class="r">10</td><td colspan="3" class="r" lang="th">ลดได้น้อยมาก</td><td colspan="3" class="r" lang="en">very small saving</td><td class="r num">≈ +194,000</td></tr>
+<tr class="cut"><td><span class="pl pX">✕</span> M9</td><td class="r num">46,422</td><td class="r">10</td><td colspan="3" class="r" lang="th">ลดได้น้อยมาก</td><td colspan="3" class="r" lang="en">very small saving</td><td class="r num">≈ +624,000</td></tr>
+</table></div>
+<p style="margin-top:12px" lang="th"><b>M8 กับ M9 ตัดออก</b> เพราะต้องใช้เงิน 194,000–624,000 บาทเพื่อลด CO₂ 1 ตัน และคืนทุน 118–365 ปี (กรณี Plan A+B+C) ซึ่งเกินอายุของม่านไปมาก</p>
+<p style="margin-top:12px" lang="en"><b>M8 and M9 are cut:</b> 194,000–624,000 THB per tonne and a 118–365-year payback (Plan A+B+C), far beyond the curtains' life.</p>
+</section>
+
+<section>
+<h2><span class="n">7</span><span lang="th">อ่านกราฟยังไง และข้อควรระวัง</span><span lang="en">Reading the chart, and caveats</span></h2>
+<ul lang="th">
+<li><b>แท่งที่อยู่ซ้ายและอยู่ใต้เส้นศูนย์</b> คือมาตรการที่คุ้มที่สุด ควรทำก่อน</li>
+<li><b>แท่งที่กว้าง</b> ลด CO₂ ได้เยอะ เช่น M2 (18.5 t) และ M1 (12.4 t) ส่วน M3 ติดลบมากที่สุด แต่แท่งแคบ เพราะลด CO₂ ได้แค่ 1.6 t</li>
+<li><b>พื้นที่ใต้เส้นศูนย์รวมกัน</b> คือ CO₂ ที่ลดได้โดยไม่ต้องจ่ายเพิ่มเลย ในกรณีนี้คือ 35.9 จาก 36.3 t/ปี</li>
+<li><b>MAC ของแต่ละมาตรการขึ้นกับลำดับที่คิด</b> ถ้าในหน้าแปลนเลือกมาตรการไม่ครบ kWh ที่ลดได้และ MAC จะเปลี่ยนไป</li>
+<li><b>ค่าไฟมีผลมาก</b> ลองเลื่อนแถบค่าไฟในหน้าแปลน ถ้าค่าไฟต่ำกว่าประมาณ 5.8 บาท M2 จะกลายเป็นค่าบวก</li>
+</ul>
+<ul lang="en">
+<li><b>Bars on the left, below zero</b> are the best value: do them first.</li>
+<li><b>Wide bars</b> cut a lot of CO₂: M2 (18.5 t), M1 (12.4 t). M3 is the most negative but narrow (1.6 t).</li>
+<li><b>Everything below zero</b> together is CO₂ we can cut at no net cost: 35.9 of 36.3 t/yr here.</li>
+<li><b>Each MAC depends on the sequence.</b> Choosing a different mix on the planner changes the kWh and the MAC.</li>
+<li><b>The tariff matters.</b> Move the tariff slider on the planner: below about 5.8 THB, M2 turns positive.</li>
+</ul>
+<a class="cta" href="./#planner"><span lang="th">← ลองเล่น MACC ในหน้าแปลน</span><span lang="en">← Try the MACC on the planner</span></a>
+</section>
+
+</div></main>
+<footer><div class="wrap"><span lang="th">Capstone 2107491 · ศูนย์ศิลปการละครสดใส พันธุมโกมล ชั้น 6 · ตัวเลขทั้งหมดตรงกับรายงาน H1–H3 และ Plan A/B/C</span><span lang="en">Capstone 2107491 · Sodsai Pantoomkomol Centre for Dramatic Arts, floor 6 · All figures match the H1–H3 and Plan A/B/C report</span></div></footer>
+<script>
+{
+const root=document.documentElement;
+let st={};try{st=JSON.parse(localStorage.getItem('f6plan2')||'{}')||{}}catch(e){}
+let lang=st.lang||'th';
+let theme=(()=>{try{return localStorage.getItem('f6theme')}catch(e){return null}})()||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+const thmB=document.getElementById('thm');
+function apply(){root.dataset.l=lang;root.lang=lang;root.dataset.theme=theme;
+ thmB.textContent=theme==='dark'?'☀︎':'☾';thmB.setAttribute('aria-label',theme==='dark'?'Light mode':'Dark mode');
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===lang)));
+ document.title=lang==='en'?'How the MACC is calculated · Energy Consumption Reduction':'MACC คำนวณยังไง · Energy Consumption Reduction';
+ try{localStorage.setItem('f6theme',theme);st.lang=lang;localStorage.setItem('f6plan2',JSON.stringify(st))}catch(e){}}
+thmB.addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';apply()});
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;apply()}));
+apply();
+}
+</script>
+</body>
+</html>
