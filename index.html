@@ -20,7 +20,7 @@
    COLOUR night plum ground from the auditorium, magenta and saffron from the set, teal for savings
    TYPE Kanit (poster display, Thai + Latin) + IBM Plex Sans Thai
    LAYOUT laptop: full-bleed photo cover with title and four big figures, three problem cards, planner (plan | room card), measures | MACC, green-theatre band; phone: everything stacks */
-:root{color-scheme:light dark;--bg:light-dark(#faf7fd,#120826);--panel:light-dark(#ffffff,#1c1036);--ink:light-dark(#1d0b3b,#f2ecfb);--muted:light-dark(#5d5378,#b9aed3);--line:light-dark(#e7e0f2,#33255a);--plum:#1d0b3b;--mag:#e5136b;--saf:#f6a31a;--teal:#14a8a3;--blue:#3b6fe0}
+:root{color-scheme:light dark;--bg:light-dark(#faf7fd,#07050d);--panel:light-dark(#ffffff,#100c1a);--ink:light-dark(#1d0b3b,#e6e1ee);--muted:light-dark(#5d5378,#b9aed3);--line:light-dark(#e7e0f2,#241d33);--plum:#1d0b3b;--mag:#e5136b;--saf:#f6a31a;--teal:#14a8a3;--blue:#3b6fe0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -70,7 +70,7 @@ button{font-family:inherit}
 .p3 .h{background:#d98400}.p3 .big{color:#d98400}
 .prob svg{position:absolute;right:-10px;top:-10px;width:110px;height:110px;opacity:.12}
 /* planner */
-.planner{background:light-dark(#f1ebfa,#170b30)}
+.planner{background:light-dark(#f1ebfa,#0b0814)}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -143,8 +143,9 @@ svg text{font:13px 'IBM Plex Sans Thai',sans-serif;fill:var(--ink)}
 .seg button[aria-pressed=true] b:before{content:"✓ "}
 @media(max-width:900px){.seg{grid-template-columns:repeat(2,minmax(0,1fr))}.seg button:first-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.tap{animation:none}}
+:root[data-theme=dark] .pick{box-shadow:none;border-color:#9c1050}
 /* green theatre */
-.green{background:#0f3b39;color:#eafaf7}
+.green{background:light-dark(#0f3b39,#06201f);color:#eafaf7}
 .green .act{color:var(--saf);border-color:var(--saf)}
 .green .sh p{color:#b9e2dc}
 .pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -167,7 +168,7 @@ svg text{font:13px 'IBM Plex Sans Thai',sans-serif;fill:var(--ink)}
 .step .fig2{font:700 28px 'Kanit',sans-serif;color:var(--saf);margin-top:6px}
 .disc{font-size:13px;color:#9fd6cf;margin-top:22px}
 .green a{color:#fff}
-footer{background:var(--plum);color:#cfc5e6;font-size:13px}
+footer{background:light-dark(var(--plum),#05030a);color:#cfc5e6;font-size:13px}
 footer a{color:#fff}
 @media(max-width:1150px){.kpis{grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr))}}
 @media(max-width:900px){.main,.lower{grid-template-columns:minmax(0,1fr)}}
