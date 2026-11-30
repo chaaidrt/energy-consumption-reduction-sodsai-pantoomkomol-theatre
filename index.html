@@ -71,14 +71,9 @@ button{font-family:inherit}
 /* planner */
 .planner{background:light-dark(#f1ebfa,#170b30)}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:16px}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{font-weight:700;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
-:root[data-theme=dark] .seg button[aria-pressed=true]{background:var(--saf);border-color:var(--saf);color:var(--plum)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .seg button[aria-pressed=true]{background:var(--saf);border-color:var(--saf);color:var(--plum)}}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:10px;margin-bottom:16px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.kpi b{display:block;font:700 clamp(19px,1.8vw,24px)/1.2 'Kanit',sans-serif;white-space:nowrap}
+.kpi b{display:block;font:700 clamp(18px,1.6vw,22px)/1.2 'Kanit',sans-serif;white-space:nowrap}
 .kpi span{font-size:13px;color:var(--muted)}
 .kpi.hi b{color:var(--mag)}
 .main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:stretch}
@@ -131,6 +126,22 @@ svg text{font:13px 'IBM Plex Sans Thai',sans-serif;fill:var(--ink)}
 .cr .t i{display:block;height:100%;background:linear-gradient(90deg,var(--plum),var(--mag));transition:width .6s}
 :root[data-theme=dark] .cr .t i{background:linear-gradient(90deg,var(--teal),var(--saf))}
 .cr.on b{color:var(--mag)}
+.pick{background:var(--panel);border:2px solid var(--mag);border-radius:20px;padding:16px;margin-bottom:16px;box-shadow:0 10px 30px -12px rgba(229,19,107,.45)}
+.pickh{display:flex;align-items:center;gap:10px;font:600 18px 'Kanit',sans-serif;margin-bottom:12px}
+.stepn{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--mag);color:#fff;font:700 16px 'Kanit',sans-serif;flex:none}
+.tap{animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.seg button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.seg button:hover{transform:translateY(-3px);border-color:var(--mag);box-shadow:0 8px 20px -10px rgba(229,19,107,.6)}
+.seg button b{font:700 19px 'Kanit',sans-serif}
+.seg button small{font-size:13px;color:var(--muted)}
+.seg button em{font:800 24px/1.2 'Kanit',sans-serif;font-style:normal;color:var(--teal);margin-top:6px}
+.seg button[aria-pressed=true]{background:linear-gradient(135deg,var(--plum),#5a1a7a 60%,var(--mag));border-color:var(--mag);color:#fff;transform:translateY(-3px)}
+.seg button[aria-pressed=true] small{color:#e9dcf8}.seg button[aria-pressed=true] em{color:var(--saf)}
+.seg button[aria-pressed=true] b:before{content:"✓ "}
+@media(max-width:900px){.seg{grid-template-columns:repeat(2,minmax(0,1fr))}.seg button:first-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.tap{animation:none}}
 /* green theatre */
 .green{background:#0f3b39;color:#eafaf7}
 .green .act{color:var(--saf);border-color:var(--saf)}
@@ -182,10 +193,17 @@ footer a{color:#fff}
 
 <section class="band planner" id="planner"><div class="wrap">
 <div class="sh"><span class="act" data-t="act2"></span><h2 id="title"></h2><p data-t="planP"></p></div>
-<div class="ctrl"><div class="seg" role="group" aria-label="Plan"><button data-p="base" data-t="base"></button><button data-p="A">Plan A</button><button data-p="B">Plan A+B</button><button data-p="C">Plan A+B+C</button><button data-p="custom" data-t="custom"></button></div></div>
+<div class="pick"><div class="pickh"><span class="stepn">1</span><b data-t="pick1"></b><span class="tap" aria-hidden="true">👇</span></div>
+<div class="seg" role="group" aria-label="Plan">
+<button data-p="base"><b data-t="base"></b><small data-t="baseS"></small><em id="pv_base"></em></button>
+<button data-p="A"><b>Plan A</b><small>M3 · M6</small><em id="pv_A"></em></button>
+<button data-p="B"><b>Plan A+B</b><small>+ M4 · M5 · M1</small><em id="pv_B"></em></button>
+<button data-p="C"><b>Plan A+B+C</b><small>+ M2 · M7</small><em id="pv_C"></em></button>
+<button data-p="custom"><b data-t="custom"></b><small data-t="customS"></small><em>✎</em></button>
+</div></div>
 <div class="kpis" id="kpis"></div>
 <div class="main">
-<div class="card"><div class="plan" id="plan"></div>
+<div class="card"><div class="pickh" style="margin-bottom:10px"><span class="stepn">2</span><b data-t="pick2"></b></div><div class="plan" id="plan"></div>
 <div class="legend"><span data-t="leg1"></span><span class="ramp"></span><span>20% · 60% · 100%</span><span data-t="leg2"></span></div></div>
 <aside class="card room" id="room" aria-live="polite"></aside>
 </div>
@@ -256,7 +274,7 @@ th:{brand:'ศูนย์ศิลปการละครสดใส พั�
  act1:'องก์ 1',probT:'ไฟแอร์ 63% ของทั้งโรงละคร หายไปกับ 3 เรื่องนี้',probP:'แอร์ใช้ไฟ 121,251 จาก 191,536 kWh/ปี เราทดสอบ 3 สมมติฐาน และทั้ง 3 ข้อเป็นจริง',
  probs:[['H1','แอร์เก่า ประสิทธิภาพตก','แอร์ติดผนังรุ่นเดิมวัดได้ COP 1.02 จากพิกัด 3.08 ทั้ง 14 เครื่องอายุ 17–18 ปี ใช้น้ำยา R22 ที่เลิกผลิตแล้ว','−67%','M1 · M2 เปลี่ยนเป็น inverter'],['H2','เปิดแอร์ทิ้งตอนห้องว่าง','ตารางจอง พ.ย. 2569 ชี้ว่า 20% ของชั่วโมงเปิดแอร์ไม่มีคนใช้ และ FA จ่ายอากาศภายนอกเกินเกณฑ์ ASHRAE ราว 4 เท่า','20%','M3 · M4 · M5 ปรับวิธีใช้'],['H3','ความร้อนผ่านกระจกห้องซ้อม','กระจกทิศตะวันตก 81.6 ตร.ม. ทำให้ห้อง 609/611 มีภาระพีก 18.1 kW แต่แอร์เดิมจ่ายได้แค่ 5.8 kW','3×','M6 · M7 ซีลและติดฟิล์ม']],
  act2:'องก์ 2',planP:'เลือก Plan แล้วกดที่ห้องในแปลนจริงมาตราส่วน 1:100 สีห้องบอกว่าไฟแอร์ยังเหลือเท่าไรเทียบกับวันนี้',
- base:'ปัจจุบัน',custom:'เลือกเอง',leg1:'ไฟแอร์ที่ยังใช้ เทียบกับปัจจุบัน',leg2:'· เส้นประ = ห้องที่เลือก',meas:'มาตรการ',tariff:'ค่าไฟ',
+ base:'ปัจจุบัน',custom:'เลือกเอง',baseS:'ยังไม่ทำอะไร',customS:'ติ๊กมาตรการเองในตาราง',pick1:'กดเลือก Plan เพื่อดูผล',pick2:'กดที่ห้องในแปลนเพื่อดูรายละเอียด',leg1:'ไฟแอร์ที่ยังใช้ เทียบกับปัจจุบัน',leg2:'· เส้นประ = ห้องที่เลือก',meas:'มาตรการ',tariff:'ค่าไฟ',
  note1:'คิดผลประหยัดต่อกันเป็นลำดับ (M3 → M6 → M4 → M5 → M1 → M2 → M7) แยกตามกลุ่มเครื่อง จึงไม่นับซ้ำ · M8 และ M9 ตัดออก เพราะคืนทุน 77–365 ปี และต้นทุนลด CO₂ เกิน 190,000 บาท/tCO₂',
  macc:'ต้นทุนการลด CO₂ (MACC)',note2:'ความกว้างแท่ง = tCO₂ ที่ลดได้ต่อปี · ความสูง = บาทต่อ tCO₂ (คิดลด 5% · อายุแอร์ 15 ปี, ระบบควบคุมและฟิล์ม 10 ปี, SOP และซีล 5 ปี) · ต่ำกว่าศูนย์ = คุ้มทุนในตัวเอง',cmp:'ไฟแอร์ที่เหลือในแต่ละ Plan',
  act3:'องก์ 3',gT:'ก้าวสู่ Green Theatre',gP:'Theatre Green Book เป็นแนวทางความยั่งยืนของวงการละครยุโรป แบ่งงานเป็น 3 ด้าน คือ การผลิตละคร อาคาร และการดำเนินงาน และไต่ระดับ Basic → Intermediate → Advanced สู่ net zero เราจัดมาตรการของเราเข้ากรอบนี้',
@@ -271,7 +289,7 @@ en:{brand:'Sodsai Pantoomkomol Centre for Dramatic Arts · Floor 6',hero:'Same s
  act1:'Act I',probT:'63% of the theatre’s power goes to AC, and three things waste it',probP:'AC uses 121,251 of 191,536 kWh a year. We tested three hypotheses and all three hold.',
  probs:[['H1','Old units, low efficiency','The existing wall units measured COP 1.02 against 3.08 rated. All 14 units are 17–18 years old and run on phased-out R22.','−67%','M1 · M2 inverter replacement'],['H2','AC running in empty rooms','November 2569 bookings show 20% of AC hours had nobody in the room, and the FA supplies about 4× the ASHRAE outdoor-air minimum.','20%','M3 · M4 · M5 operations'],['H3','Heat through rehearsal-room glass','81.6 m² of west glass gives rooms 609/611 an 18.1 kW peak load, while the old units deliver only 5.8 kW.','3×','M6 · M7 seals and film']],
  act2:'Act II',planP:'Pick a plan, then click a room on the real 1:100 floor plan. Colour shows how much AC power is still used compared with today.',
- base:'Baseline',custom:'Custom',leg1:"AC power still used vs today",leg2:'· dashed outline = selected',meas:'Measures',tariff:'Tariff',
+ base:'Baseline',custom:'Custom',baseS:'No measures',customS:'Tick measures in the table',pick1:'Tap a plan to see the result',pick2:'Tap a room on the plan for details',leg1:"AC power still used vs today",leg2:'· dashed outline = selected',meas:'Measures',tariff:'Tariff',
  note1:'Savings are sequential (M3 → M6 → M4 → M5 → M1 → M2 → M7) by equipment group, so they never double count. M8 and M9 are cut: payback 77–365 years, MAC above 190,000 THB/tCO₂.',
  macc:'Marginal abatement cost (MACC)',note2:'Bar width = tCO₂ avoided per year, height = THB per tCO₂ (5% discount; life 15 y AC, 10 y controls and film, 5 y SOP and seals). Below zero pays for itself.',cmp:'AC electricity left by plan',
  act3:'Act III',gT:'Towards a Green Theatre',gP:'The Theatre Green Book is the European theatre sector’s sustainability framework. It splits the work into Productions, Buildings and Operations, and climbs Basic → Intermediate → Advanced towards net zero. Here is where our measures fit.',
@@ -331,7 +349,7 @@ function render(){
  const thb=t*tariff,pb=thb?cost/thb:0,pct=t/TH*100;
  document.getElementById('title').textContent=plan==='base'?T.tBase:`${{A:'Plan A',B:'Plan A + B',C:'Plan A + B + C',custom:T.mix}[plan]} ${T.cuts} ${Math.round(pct)}%`;
  document.getElementById('kpis').innerHTML=[[f0(AC-t)+' kWh',1],[f0(t)+' kWh',0],[f1(pct)+'%',1],[f0(thb)+' '+T.thb+T.per,0],[f1(t*EF/1000)+' t'+T.per,0],[f0(cost)+' '+T.thb,0],[pb?f1(pb)+' '+T.yr:'—',0]].map((x,i)=>`<div class="kpi${x[1]?' hi':''}"><b>${x[0]}</b><span>${T.k[i]}</span></div>`).join('');
- document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===plan)));
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===plan)));for(const k of ['base','A','B','C']){const v=tot(new Set(PLANS[k]));document.getElementById('pv_'+k).textContent=k==='base'?'0%':'−'+Math.round(v/TH*100)+'%'}
  for(const key in ROOMS){const fr=r[key]/roomBase(key);const z=planEl.querySelector(`[data-k="${key}"]`);z.style.fill=col(fr);z.style.fillOpacity=.5;z.style.stroke=col(fr);z.classList.toggle('sel',key===sel);document.getElementById('t_'+key).textContent=Math.round(fr*100)+'%'}
  const o=ROOMS[sel],b0=roomBase(sel),now=r[sel],cut=1-now/b0;
  document.getElementById('room').innerHTML=`<h3>${tr(o,'n')}</h3><div class="tags">${o.tags.map(g=>`<span class="tag ${g.toLowerCase()}">${T.tags[g]}</span>`).join('')}</div>
