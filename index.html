@@ -20,7 +20,7 @@
    COLOUR night plum ground from the auditorium, magenta and saffron from the set, teal for savings
    TYPE Kanit (poster display, Thai + Latin) + IBM Plex Sans Thai
    LAYOUT laptop: full-bleed photo cover with title and four big figures, three problem cards, planner (plan | room card), measures | MACC, green-theatre band; phone: everything stacks */
-:root{color-scheme:light dark;--bg:light-dark(#faf7fd,#07050d);--panel:light-dark(#ffffff,#100c1a);--ink:light-dark(#1d0b3b,#e6e1ee);--muted:light-dark(#5d5378,#b9aed3);--line:light-dark(#e7e0f2,#241d33);--plum:#1d0b3b;--mag:#e5136b;--saf:#f6a31a;--teal:#14a8a3;--blue:#3b6fe0}
+:root{--soft2:light-dark(#f5f0fc,#0c0915);color-scheme:light dark;--bg:light-dark(#faf7fd,#07050d);--panel:light-dark(#ffffff,#100c1a);--ink:light-dark(#1d0b3b,#e6e1ee);--muted:light-dark(#5d5378,#b9aed3);--line:light-dark(#e7e0f2,#241d33);--plum:#1d0b3b;--mag:#e5136b;--saf:#f6a31a;--teal:#14a8a3;--blue:#3b6fe0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -154,6 +154,37 @@ svg text{font:13px 'IBM Plex Sans Thai',sans-serif;fill:var(--ink)}
 @media(max-width:600px){.play{margin-left:0}.pickh{flex-wrap:wrap}}
 .more{display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--plum);color:#fff;font:600 15px 'Kanit',sans-serif;text-decoration:none}.more:hover{background:var(--mag)}
 :root[data-theme=dark] .more{background:var(--saf);color:var(--plum)}
+html[lang=en] .bi [lang=th],html[lang=th] .bi [lang=en]{display:none!important}
+.why-band{padding-bottom:0}
+.why{background:var(--panel);border:2px solid var(--line);border-radius:22px;overflow:hidden;transition:border-color .2s}
+.why[open]{border-color:var(--saf)}
+.why summary{list-style:none;display:flex;align-items:center;gap:16px;padding:18px 22px;cursor:pointer}
+.why summary::-webkit-details-marker{display:none}
+.why summary:hover{background:var(--soft2)}
+.why .wt{display:flex;flex-direction:column}
+.why .wt b{font:700 clamp(19px,2.2vw,24px)/1.3 'Kanit',sans-serif}
+.why .wt small{color:var(--muted);font-size:14px}
+.why .chev{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--saf);color:var(--plum);font-size:20px;transition:transform .3s}
+.why[open] .wt small{display:none}.why[open] .chev{transform:rotate(180deg)}
+.wbody{padding:4px 22px 24px;border-top:1px solid var(--line)}
+.wbody h3{font-size:22px;margin:26px 0 12px;display:flex;gap:10px;align-items:center}
+.wn{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--mag);color:#fff;font:700 15px 'Kanit',sans-serif;flex:none}
+.wbody p{margin:0 0 10px;max-width:75ch}
+.pains,.hyps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pain,.hyp,.goal{background:var(--soft2);border-radius:16px;padding:16px}
+.pain b,.hyp>b{display:block;font:600 18px/1.35 'Kanit',sans-serif;margin-bottom:6px}
+.pain p,.hyp p{font-size:15px;color:var(--muted)}
+.hyp p b{color:var(--ink)}
+.pbig{font:800 34px/1.1 'Kanit',sans-serif;color:var(--mag);margin-bottom:6px}
+.wf{font:600 clamp(18px,2.4vw,24px)/1.5 'Kanit',sans-serif;text-align:center;background:var(--soft2);border-radius:16px;padding:16px;margin:12px 0 14px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.frac2{display:inline-grid;text-align:center}.frac2>span:first-child{border-bottom:2px solid var(--ink);padding:0 8px 2px}.frac2>span:last-child{padding-top:2px}
+.t1{color:var(--blue)}.t2{color:var(--mag)}.t3{color:#d98400}
+.hyp{border-top:5px solid}.h1c{border-color:var(--blue)}.h2c{border-color:var(--mag)}.h3c{border-color:#d98400}
+.hyp .tag{display:inline-block;margin-bottom:8px}
+.hyp .sent{color:var(--ink);font-weight:500;margin-top:8px}
+.goal{display:flex;gap:18px;align-items:center}.goal .pbig{color:var(--teal);margin:0}.goal p{margin:0}
+.wclose{margin-top:18px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px 'Kanit',sans-serif;cursor:pointer}
+@media(max-width:760px){.pains,.hyps{grid-template-columns:minmax(0,1fr)}.goal{flex-direction:column;align-items:flex-start}.why summary{padding:16px}.why .act{display:none}.wbody{padding:4px 16px 20px}}
 /* green theatre */
 .green{background:light-dark(#0f3b39,#06201f);color:#eafaf7}
 .green .act{color:var(--saf);border-color:var(--saf)}
@@ -199,6 +230,36 @@ footer a{color:#fff}
 </div></div>
 </header>
 
+<section class="band why-band"><div class="wrap">
+<details class="why bi" id="why">
+<summary><span class="act"><span lang="th">บทนำ</span><span lang="en">Prologue</span></span><span class="wt"><b lang="th">ทำไมเราทำโปรเจกต์นี้ และ 3 สมมติฐานมาจากไหน</b><b lang="en">Why this project, and where the three hypotheses came from</b><small lang="th">กดเพื่ออ่าน</small><small lang="en">Tap to read</small></span><span class="chev" aria-hidden="true">▾</span></summary>
+<div class="wbody">
+
+<h3><span class="wn">1</span><span lang="th">ปัญหาที่เราเจอ</span><span lang="en">The pain we found</span></h3>
+<div class="pains">
+<div class="pain"><div class="pbig num">63%</div><b lang="th">ไฟแอร์เป็นค่าไฟก้อนใหญ่ที่สุด</b><b lang="en">AC is the biggest slice of the bill</b><p lang="th">จากบิลค่าไฟ FY2025 ทั้งโรงละครใช้ไฟ 191,536 kWh/ปี ในจำนวนนี้เป็นไฟแอร์ 121,251 kWh ถ้าอยากลดค่าไฟให้ได้ผล ต้องเริ่มที่แอร์ก่อน</p><p lang="en">The FY2025 bill shows 191,536 kWh/yr for the theatre, 121,251 of it for AC. Any real saving has to start there.</p></div>
+<div class="pain"><div class="pbig num">17–18 <span lang="th">ปี</span><span lang="en">yrs</span></div><b lang="th">แอร์เก่า และกำลังจะขอซื้อใหม่</b><b lang="en">Old units, and a budget request coming</b><p lang="th">แอร์ทั้ง 14 เครื่องใช้น้ำยา R22 ที่เลิกผลิตแล้ว หัวหน้าภาควิชาศิลปการละครกำลังจะขอใช้งบประมาณแผ่นดินซื้อแอร์ใหม่ แต่ยังขาดตัวเลขมายืนยันว่าเปลี่ยนแล้วคุ้ม</p><p lang="en">All 14 units run on phased-out R22. The head of the drama department plans to request state budget for new units, but has no numbers yet to show it pays off.</p></div>
+<div class="pain"><div class="pbig num">0 <span lang="th">บาท</span><span lang="en">THB</span></div><b lang="th">ไม่มีงบ และวัดค่าจริงไม่ได้</b><b lang="en">No budget, no direct measurement</b><p lang="th">ทีมไม่มีงบลงทุน ช่องลมแอร์อยู่สูง 5–6 ม. และฝ่ายอาคารไม่อนุญาตให้ขึ้นไปวัด จึงต้องใช้หลักฐานอื่นแทน เช่น ผลวัดของ Siam Daikin ตารางจองห้อง การสัมภาษณ์ และการวัดอุณหภูมิ</p><p lang="en">The team has no capital budget, outlets sit 5–6 m up and the building office won't allow measurement, so we used other evidence: Siam Daikin's tests, booking logs, interviews and temperature readings.</p></div>
+</div>
+
+<h3><span class="wn">2</span><span lang="th">แตกสูตรไฟแอร์ ได้ 3 สมมติฐาน</span><span lang="en">Breaking down the AC formula gives three hypotheses</span></h3>
+<p lang="th">เราใช้วิธี issue tree จากคู่มือ IRPC problem-solving แตกไฟแอร์ออกเป็นสูตร ไฟที่แอร์ใช้ขึ้นกับแค่ 3 อย่างนี้:</p>
+<p lang="en">Using the issue-tree method from the IRPC problem-solving workbook, we broke AC electricity into a formula. It depends on only three things:</p>
+<div class="wf"><span class="num">kWh</span> = <span class="frac2"><span class="t3"><span lang="th">ความร้อนที่ต้องดึงออก</span><span lang="en">Heat to remove</span></span><span class="t1">COP</span></span> × <span class="t2"><span lang="th">ชั่วโมงที่เปิด</span><span lang="en">Hours on</span></span></div>
+<p lang="th">แปลว่าจะลดไฟแอร์ได้มีแค่ 3 ทาง ครบทุกทางและไม่ซ้ำกัน (MECE): <b>ให้แอร์ทำงานเก่งขึ้น</b> <b>เปิดแอร์ให้น้อยชั่วโมงลง</b> หรือ<b>ให้ความร้อนเข้าห้องน้อยลง</b> แต่ละทางกลายเป็น 1 สมมติฐาน แล้วเราไปหาเบาะแสในพื้นที่จริงว่ามีปัญหาตรงนั้นจริงไหม</p>
+<p lang="en">So there are only three ways to cut AC power, together complete and non-overlapping (MECE): <b>a more efficient machine</b>, <b>fewer hours on</b>, or <b>less heat getting in</b>. Each became one hypothesis, and we looked for on-site clues that each one was real.</p>
+<div class="hyps">
+<div class="hyp h1c"><span class="tag h1">H1 · COP</span><b lang="th">แอร์เก่า ประสิทธิภาพตก</b><b lang="en">Old units have lost efficiency</b><p lang="th"><b>เบาะแส:</b> แอร์อายุเกิน 15 ปี อาจารย์ภาควิศวกรรมไฟฟ้าแนะนำให้เช็ก COP ก่อน และ Siam Daikin วัดแอร์รุ่นเดียวกันในอาคารเดียวกันได้ COP 1.02 จากพิกัด 3.08</p><p lang="en"><b>Clue:</b> units over 15 years old, an EE professor advised checking COP first, and Siam Daikin measured COP 1.02 (rated 3.08) on the same model in the same building.</p><p class="sent" lang="th">→ ถ้าเปลี่ยนเป็น inverter จะลดไฟแอร์ได้อย่างคุ้มค่า</p><p class="sent" lang="en">→ Replacing with inverter units cuts AC power cost-effectively.</p></div>
+<div class="hyp h2c"><span class="tag h2">H2 · <span lang="th">ชั่วโมง</span><span lang="en">Hours</span></span><b lang="th">เปิดแอร์ทิ้งตอนห้องว่าง</b><b lang="en">AC runs in empty rooms</b><p lang="th"><b>เบาะแส:</b> สัมภาษณ์พี่ที่ดูแลโรงละครและฝ่ายอาคาร ได้ความว่าเปิดแอร์นานกว่าที่ใช้จริง ตารางจอง พ.ย. 2569 ก็มีช่วงห้องว่างระหว่างการจองถึง 20% ของชั่วโมงที่เปิดแอร์</p><p lang="en"><b>Clue:</b> theatre staff and the building office told us the AC runs longer than needed, and November 2569 bookings show idle gaps in 20% of AC hours.</p><p class="sent" lang="th">→ ถ้าปรับเวลาเปิด-ปิดให้ตรงกับการใช้งานจริง จะลดไฟได้โดยแทบไม่ต้องลงทุน</p><p class="sent" lang="en">→ Matching on/off times to real use saves power at almost no cost.</p></div>
+<div class="hyp h3c"><span class="tag h3">H3 · <span lang="th">ความร้อน</span><span lang="en">Heat</span></span><b lang="th">ความร้อนเข้าทางกระจกห้องซ้อม</b><b lang="en">Heat enters through rehearsal-room glass</b><p lang="th"><b>เบาะแส:</b> ห้องซ้อม 609–611 มีผนังกระจกหันทิศตะวันตก ห้องร้อนตอนบ่าย ส่วนโรงละครไม่มีกระจก จึงวัดอุณหภูมิกระจก ม่าน และในห้อง ทั้งตอนเปิดและปิดแอร์</p><p lang="en"><b>Clue:</b> rehearsal rooms 609–611 have west-facing glass and get hot in the afternoon (the theatre itself has none), so we measured glass, curtain and room temperatures with the AC on and off.</p><p class="sent" lang="th">→ ถ้าติดฟิล์มหรือซีลรอยรั่ว จะลดภาระความเย็นและไฟแอร์ได้</p><p class="sent" lang="en">→ Film and sealing cut the cooling load and AC power.</p></div>
+</div>
+
+<h3><span class="wn">3</span><span lang="th">เป้าหมายของเรา</span><span lang="en">Our target</span></h3>
+<div class="goal"><div class="pbig num">−15%</div><p lang="th">เป้า SMART คือลดไฟของทั้งโรงละครลง 15% หรือประมาณ 28,700 kWh/ปี ด้วยมาตรการที่ทำได้จริง ผลที่ได้คือแค่ Plan A+B ก็ลดได้ 19% แล้ว และถ้าทำครบ Plan A+B+C จะลดได้ 40%</p><p lang="en">SMART target: cut the theatre's electricity by 15%, about 28,700 kWh/yr, with realistic measures. Plan A+B alone reaches 19%, and the full Plan A+B+C reaches 40%.</p></div>
+<button class="wclose" type="button" onclick="this.closest('details').open=false;this.closest('details').scrollIntoView({block:'nearest'})"><span lang="th">ย่อกลับ ▴</span><span lang="en">Collapse ▴</span></button>
+</div>
+</details>
+</div></section>
 <section class="band"><div class="wrap">
 <div class="sh"><span class="act" data-t="act1"></span><h2 data-t="probT"></h2><p data-t="probP"></p></div>
 <div class="probs" id="probs"></div>
