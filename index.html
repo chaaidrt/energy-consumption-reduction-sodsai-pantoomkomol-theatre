@@ -79,15 +79,32 @@ button{font-family:inherit}
 .kpi.hi b{color:var(--mag)}
 .main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:stretch}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
-.plan svg{display:block;width:100%;height:auto;border-radius:10px}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .plan image{filter:invert(.9) hue-rotate(200deg)}}
-:root[data-theme=dark] .plan image{filter:invert(.9) hue-rotate(200deg)}
-:root[data-theme=light] .plan image{filter:none}
-.zone{cursor:pointer;stroke-width:5;transition:fill 1.2s,stroke 1.2s}
-.zone:hover{stroke-width:10}
-.zone.sel{stroke:var(--plum)!important;stroke-width:14;stroke-dasharray:22 10}
-:root[data-theme=dark] .zone.sel{stroke:#fff!important}
-.ztxt{font:700 36px 'Kanit',sans-serif;fill:#1d0b3b;paint-order:stroke;stroke:#fff;stroke-width:8px;pointer-events:none}
+.plan{position:relative;width:100%;aspect-ratio:1833/1105;perspective:1600px;perspective-origin:50% 30%;border-radius:12px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(120% 90% at 50% 10%,light-dark(#f7f3fd,#141020) 0%,transparent 70%)}
+.plan.is3d{cursor:grab}.plan.drag{cursor:grabbing}
+.scene{position:absolute;left:0;top:0;transform-style:preserve-3d;transform-origin:50% 50%;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.plan.drag .scene{transition:none}
+.floor{position:absolute;inset:0;background-size:100% 100%;transform-style:preserve-3d;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+.plan.is3d .floor{box-shadow:0 40px 60px -20px rgba(29,11,59,.45),0 0 0 1px var(--line)}
+:root[data-theme=dark] .floor{filter:none}
+.fimg{position:absolute;inset:0;background-size:100% 100%;border-radius:10px}
+:root[data-theme=dark] .fimg{filter:invert(.9) hue-rotate(200deg)}
+.box{position:absolute;transform-style:preserve-3d;cursor:pointer}
+.box>i{position:absolute;display:block;transition:transform 1.3s cubic-bezier(.2,.8,.2,1),width 1.3s cubic-bezier(.2,.8,.2,1),height 1.3s cubic-bezier(.2,.8,.2,1),top 1.3s cubic-bezier(.2,.8,.2,1),left 1.3s cubic-bezier(.2,.8,.2,1),background-color 1.3s,opacity .6s;backface-visibility:visible}
+.box .tp{inset:0;border-radius:4px;display:grid;place-items:center;outline:2px solid rgba(255,255,255,.55);outline-offset:-2px}
+.box .tp b{font:700 var(--lf,18px)/1 'Kanit',sans-serif;color:#1d0b3b;background:rgba(255,255,255,.85);padding:.15em .4em;border-radius:6px;white-space:nowrap}
+.box .gh{inset:0;border:2px dashed light-dark(rgba(29,11,59,.55),rgba(255,255,255,.6));border-radius:4px;opacity:0;pointer-events:none}
+.plan.is3d .box .gh{opacity:1}
+.box .sd{filter:brightness(.78)}.box .sd.dk{filter:brightness(.6)}
+.box.sel .tp{outline:4px solid var(--plum);outline-offset:-4px}
+:root[data-theme=dark] .box.sel .tp{outline-color:#fff}
+.box:hover .tp{filter:brightness(1.12)}
+.box:focus-visible{outline:none}.box:focus-visible .tp{outline:4px solid var(--saf)}
+.vbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.vseg{display:flex;border:2px solid var(--mag);border-radius:999px;overflow:hidden;margin-left:auto}
+.vseg button{min-width:58px;min-height:40px;border:0;background:var(--panel);color:var(--ink);font:700 15px 'Kanit',sans-serif;cursor:pointer}
+.vseg button[aria-pressed=true]{background:var(--mag);color:#fff}
+.vhint{font-size:13px;color:var(--muted);width:100%;text-align:right;margin-top:-4px}
+.vhint[hidden]{display:none}
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-top:12px}
 .ramp{width:150px;height:10px;border-radius:5px;background:linear-gradient(90deg,#14a8a3,#f6a31a,#e5136b)}
 .room h3{font-size:30px}
@@ -215,7 +232,7 @@ footer a{color:#fff}
 @media(max-width:900px){.main,.lower{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.probs,.pillars,.steps{grid-template-columns:minmax(0,1fr)}.steps:before{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sh{grid-template-columns:minmax(0,1fr)}.sh p{grid-column:1}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}.rbig b{font-size:36px}.brand b{display:none}}
-@media(prefers-reduced-motion:reduce){.zone,.bar i,.cr .t i{transition:none}}
+@media(prefers-reduced-motion:reduce){.box>i,.scene,.bar i,.cr .t i{transition:none}}
 </style>
 </head>
 <body>
@@ -277,7 +294,7 @@ footer a{color:#fff}
 </div></div>
 <div class="kpis" id="kpis"></div>
 <div class="main">
-<div class="card"><div class="pickh" style="margin-bottom:10px"><span class="stepn">2</span><b data-t="pick2"></b></div><div class="plan" id="plan"></div>
+<div class="card"><div class="vbar"><div class="pickh" style="margin:0"><span class="stepn">2</span><b data-t="pick2"></b></div><div class="vseg" role="group" aria-label="View"><button data-v="2">2D</button><button data-v="3">3D</button></div><div class="vhint" id="vhint" data-t="drag" hidden></div></div><div class="plan" id="plan"></div>
 <div class="legend"><span data-t="leg1"></span><span class="ramp"></span><span>20% · 60% · 100%</span><span data-t="leg2"></span></div></div>
 <aside class="card room" id="room" aria-live="polite"></aside>
 </div>
@@ -348,7 +365,7 @@ th:{brand:'ศูนย์ศิลปการละครสดใส พั�
  act1:'องก์ 1',probT:'ไฟแอร์ 63% ของทั้งโรงละคร หายไปกับ 3 เรื่องนี้',probP:'แอร์ใช้ไฟ 121,251 จาก 191,536 kWh/ปี เราทดสอบ 3 สมมติฐาน และทั้ง 3 ข้อเป็นจริง',
  probs:[['H1','แอร์เก่า ประสิทธิภาพตก','แอร์ติดผนังรุ่นเดิมวัดได้ COP 1.02 จากพิกัด 3.08 ทั้ง 14 เครื่องอายุ 17–18 ปี ใช้น้ำยา R22 ที่เลิกผลิตแล้ว','−67%','M1 · M2 เปลี่ยนเป็น inverter'],['H2','เปิดแอร์ทิ้งตอนห้องว่าง','ตารางจอง พ.ย. 2569 ชี้ว่า 20% ของชั่วโมงเปิดแอร์ไม่มีคนใช้ และ FA จ่ายอากาศภายนอกเกินเกณฑ์ ASHRAE ราว 4 เท่า','20%','M3 · M4 · M5 ปรับวิธีใช้'],['H3','ความร้อนผ่านกระจกห้องซ้อม','กระจกทิศตะวันตก 81.6 ตร.ม. ทำให้ห้อง 609/611 มีภาระพีก 18.1 kW แต่แอร์เดิมจ่ายได้แค่ 5.8 kW','3×','M6 · M7 ซีลและติดฟิล์ม']],
  act2:'องก์ 2',planP:'เลือก Plan แล้วกดที่ห้องในแปลนจริงมาตราส่วน 1:100 สีห้องบอกว่าไฟแอร์ยังเหลือเท่าไรเทียบกับวันนี้',
- base:'ปัจจุบัน',custom:'เลือกเอง',baseS:'ยังไม่ทำอะไร',customS:'ติ๊กมาตรการเองในตาราง',pick1:'กดเลือก Plan เพื่อดูผล',play:'▶ Play ดูทีละขั้น',stop:'■ หยุด',caps:['วันนี้: แอร์ใช้ไฟ 121,251 kWh/ปี หรือ 63% ของทั้งโรงละคร','Plan A: ตั้ง SOP และซีลรอยรั่ว ไม่ต้องรองบ','Plan A+B: คุม FA, ติดเซนเซอร์, เปลี่ยนแอร์ติดผนัง คืนทุน 2.3 ปี','Plan A+B+C: เปลี่ยน AHU + FA และติดฟิล์ม ไฟแอร์หายไป 63%'],pick2:'กดที่ห้องในแปลนเพื่อดูรายละเอียด',leg1:'ไฟแอร์ที่ยังใช้ เทียบกับปัจจุบัน',leg2:'· เส้นประ = ห้องที่เลือก',meas:'มาตรการ',tariff:'ค่าไฟ',
+ base:'ปัจจุบัน',custom:'เลือกเอง',baseS:'ยังไม่ทำอะไร',customS:'ติ๊กมาตรการเองในตาราง',pick1:'กดเลือก Plan เพื่อดูผล',play:'▶ Play ดูทีละขั้น',stop:'■ หยุด',caps:['วันนี้: แอร์ใช้ไฟ 121,251 kWh/ปี หรือ 63% ของทั้งโรงละคร','Plan A: ตั้ง SOP และซีลรอยรั่ว ไม่ต้องรองบ','Plan A+B: คุม FA, ติดเซนเซอร์, เปลี่ยนแอร์ติดผนัง คืนทุน 2.3 ปี','Plan A+B+C: เปลี่ยน AHU + FA และติดฟิล์ม ไฟแอร์หายไป 63%'],pick2:'กดที่ห้องในแปลนเพื่อดูรายละเอียด',drag:'ลากเพื่อหมุนมุมมอง · ความสูงของห้อง = ไฟแอร์ที่ยังใช้',leg1:'ไฟแอร์ที่ยังใช้ เทียบกับปัจจุบัน',leg2:'· เส้นประ = ห้องที่เลือก',meas:'มาตรการ',tariff:'ค่าไฟ',
  note1:'คิดผลประหยัดต่อกันเป็นลำดับ (M3 → M6 → M4 → M5 → M1 → M2 → M7) แยกตามกลุ่มเครื่อง จึงไม่นับซ้ำ · M8 และ M9 ตัดออก เพราะคืนทุน 77–365 ปี และต้นทุนลด CO₂ เกิน 190,000 บาท/tCO₂',
  macc:'ต้นทุนการลด CO₂ (MACC)',note2:'ความกว้างแท่ง = tCO₂ ที่ลดได้ต่อปี · ความสูง = บาทต่อ tCO₂ (คิดลด 5% · อายุแอร์ 15 ปี, ระบบควบคุมและฟิล์ม 10 ปี, SOP และซีล 5 ปี) · ต่ำกว่าศูนย์ = คุ้มทุนในตัวเอง',cmp:'ไฟแอร์ที่เหลือในแต่ละ Plan',more:'ดูวิธีคำนวณ MACC และสมมติฐาน →',
  act3:'องก์ 3',gT:'ก้าวสู่ Green Theatre',gP:'Theatre Green Book เป็นแนวทางความยั่งยืนของวงการละครยุโรป แบ่งงานเป็น 3 ด้าน คือ การผลิตละคร อาคาร และการดำเนินงาน และไต่ระดับ Basic → Intermediate → Advanced สู่ net zero เราจัดมาตรการของเราเข้ากรอบนี้',
@@ -363,7 +380,7 @@ en:{brand:'Sodsai Pantoomkomol Centre for Dramatic Arts · Floor 6',hero:'Same s
  act1:'Act I',probT:'63% of the theatre’s power goes to AC, and three things waste it',probP:'AC uses 121,251 of 191,536 kWh a year. We tested three hypotheses and all three hold.',
  probs:[['H1','Old units, low efficiency','The existing wall units measured COP 1.02 against 3.08 rated. All 14 units are 17–18 years old and run on phased-out R22.','−67%','M1 · M2 inverter replacement'],['H2','AC running in empty rooms','November 2569 bookings show 20% of AC hours had nobody in the room, and the FA supplies about 4× the ASHRAE outdoor-air minimum.','20%','M3 · M4 · M5 operations'],['H3','Heat through rehearsal-room glass','81.6 m² of west glass gives rooms 609/611 an 18.1 kW peak load, while the old units deliver only 5.8 kW.','3×','M6 · M7 seals and film']],
  act2:'Act II',planP:'Pick a plan, then click a room on the real 1:100 floor plan. Colour shows how much AC power is still used compared with today.',
- base:'Baseline',custom:'Custom',baseS:'No measures',customS:'Tick measures in the table',pick1:'Tap a plan to see the result',play:'▶ Play the story',stop:'■ Stop',caps:['Today: AC uses 121,251 kWh/yr, 63% of the theatre’s electricity','Plan A: SOP and leak sealing, no budget needed','Plan A+B: FA control, sensors, new wall units, 2.3-year payback','Plan A+B+C: new AHU + FA and window film, 63% of AC power gone'],pick2:'Tap a room on the plan for details',leg1:"AC power still used vs today",leg2:'· dashed outline = selected',meas:'Measures',tariff:'Tariff',
+ base:'Baseline',custom:'Custom',baseS:'No measures',customS:'Tick measures in the table',pick1:'Tap a plan to see the result',play:'▶ Play the story',stop:'■ Stop',caps:['Today: AC uses 121,251 kWh/yr, 63% of the theatre’s electricity','Plan A: SOP and leak sealing, no budget needed','Plan A+B: FA control, sensors, new wall units, 2.3-year payback','Plan A+B+C: new AHU + FA and window film, 63% of AC power gone'],pick2:'Tap a room on the plan for details',drag:'Drag to rotate · room height = AC power still used',leg1:"AC power still used vs today",leg2:'· dashed outline = selected',meas:'Measures',tariff:'Tariff',
  note1:'Savings are sequential (M3 → M6 → M4 → M5 → M1 → M2 → M7) by equipment group, so they never double count. M8 and M9 are cut: payback 77–365 years, MAC above 190,000 THB/tCO₂.',
  macc:'Marginal abatement cost (MACC)',note2:'Bar width = tCO₂ avoided per year, height = THB per tCO₂ (5% discount; life 15 y AC, 10 y controls and film, 5 y SOP and seals). Below zero pays for itself.',cmp:'AC electricity left by plan',more:'How the MACC is calculated →',
  act3:'Act III',gT:'Towards a Green Theatre',gP:'The Theatre Green Book is the European theatre sector’s sustainability framework. It splits the work into Productions, Buildings and Operations, and climbs Basic → Intermediate → Advanced towards net zero. Here is where our measures fit.',
@@ -401,7 +418,32 @@ const roomBase=k=>k==='th'?BASE.A+BASE.F:base.r[k];
 const crf=n=>.05/(1-1.05**-n);
 function col(fr){const t=Math.max(0,Math.min(1,(fr-.2)/.8));const a=[20,168,163],b=[246,163,26],c=[229,19,107];const [p,q,u]=t<.5?[a,b,t*2]:[b,c,(t-.5)*2];return`rgb(${p.map((v,i)=>Math.round(v+(q[i]-v)*u)).join(',')})`}
 const planEl=document.getElementById('plan');
-planEl.innerHTML=`<svg viewBox="0 0 1833 1105" role="img" aria-label="Floor 6 plan"><image href="${IMG}" width="1833" height="1105"/>${Object.entries(ROOMS).map(([k,o])=>`<rect class="zone" data-k="${k}" tabindex="0" role="button" aria-label="${o.n_en}" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="12"/><text class="ztxt" x="${o.x+o.w/2}" y="${o.y+o.h/2+12}" text-anchor="middle" id="t_${k}"></text>`).join('')}</svg>`;
+const PW=1833,PH=1105;let view='2',rx=0,rz=0,RX=56,RZ=-24,dragMoved=false;
+planEl.innerHTML=`<div class="scene" id="scene"><div class="floor"><div class="fimg" style="background-image:url(${IMG})"></div>${Object.entries(ROOMS).map(([k,o])=>`<div class="box" data-k="${k}" tabindex="0" role="button" aria-label="${o.n_en}"><i class="gh"></i><i class="sd s1"></i><i class="sd s2 dk"></i><i class="sd s3"></i><i class="sd s4 dk"></i><i class="tp"><b id="t_${k}"></b></i></div>`).join('')}</div></div>`;
+const sceneEl=document.getElementById('scene');
+function layout(){const W=planEl.clientWidth;if(!W)return;const k=W/PW;sceneEl.style.width=W+'px';sceneEl.style.height=PH*k+'px';
+ planEl.style.setProperty('--lf',Math.max(12,46*k)+'px');
+ for(const [key,o] of Object.entries(ROOMS)){const b=planEl.querySelector(`.box[data-k="${key}"]`);Object.assign(b.style,{left:o.x*k+'px',top:o.y*k+'px',width:o.w*k+'px',height:o.h*k+'px'});b.dataset.w=o.w*k;b.dataset.d=o.h*k}
+ cam();boxes()}
+function cam(){const W=planEl.clientWidth;const t=view==='3'?`translateY(${W*.03}px) scale(${W<520?.92:.8}) rotateX(${rx}deg) rotateZ(${rz}deg)`:'none';sceneEl.style.transform=t}
+let lastFr={};
+function boxes(){const W=planEl.clientWidth,Z=W*.2;
+ for(const key in ROOMS){const fr=lastFr[key]??1;const b=planEl.querySelector(`.box[data-k="${key}"]`);const w=+b.dataset.w,d=+b.dataset.d;const h=view==='3'?Math.max(2,fr*Z):0,H=view==='3'?Z:0,c=col(fr);
+  const [g,s1,s2,s3,s4,tp]=b.children;
+  g.style.transform=`translateZ(${H}px)`;
+  tp.style.transform=`translateZ(${h}px)`;tp.style.backgroundColor=view==='3'?c:c.replace('rgb','rgba').replace(')',',.5)');
+  Object.assign(s1.style,{left:0,top:d-h+'px',width:w+'px',height:h+'px',transformOrigin:'50% 100%',transform:'rotateX(-90deg)',backgroundColor:c});
+  Object.assign(s3.style,{left:0,top:0,width:w+'px',height:h+'px',transformOrigin:'50% 0',transform:'rotateX(90deg)',backgroundColor:c});
+  Object.assign(s2.style,{left:w-h+'px',top:0,width:h+'px',height:d+'px',transformOrigin:'100% 50%',transform:'rotateY(90deg)',backgroundColor:c});
+  Object.assign(s4.style,{left:0,top:0,width:h+'px',height:d+'px',transformOrigin:'0 50%',transform:'rotateY(-90deg)',backgroundColor:c});
+ }}
+function setView(v){view=v;if(v==='3'){rx=RX;rz=RZ}else{rx=0;rz=0}planEl.classList.toggle('is3d',v==='3');document.querySelectorAll('.vseg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));document.getElementById('vhint').hidden=v!=='3';cam();boxes()}
+document.querySelectorAll('.vseg button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+let pd=null;
+planEl.addEventListener('pointerdown',e=>{if(view!=='3')return;pd={x:e.clientX,y:e.clientY,rx,rz};dragMoved=false});
+addEventListener('pointermove',e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(!dragMoved&&Math.hypot(dx,dy)<6)return;if(!dragMoved){dragMoved=true;planEl.classList.add('drag')}rz=pd.rz-dx*.35;rx=Math.max(15,Math.min(75,pd.rx-dy*.3));cam()});
+addEventListener('pointerup',()=>{if(pd){pd=null;planEl.classList.remove('drag')}});
+new ResizeObserver(layout).observe(planEl);
 const icon={H1:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="5" width="20" height="9" rx="2"/><path d="M6 17c0 2 2 2 2 4M12 17c0 2 2 2 2 4M18 17c0 2 2 2 2 4" stroke="currentColor" fill="none" stroke-width="1.6"/></svg>',H2:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>',H3:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M4 20l3-3M17 7l3-3" stroke="currentColor" stroke-width="2"/></svg>'};
 function statics(){
  const T=TX();document.documentElement.lang=lang;
@@ -429,7 +471,7 @@ function render(){
  if(kp.children.length!==7||kp.dataset.lang!==lang){kp.dataset.lang=lang;kp.innerHTML=kv.map((v,i)=>`<div class="kpi${[0,2].includes(i)?' hi':''}"><b>${kf[i](v)}</b><span>${T.k[i]}</span></div>`).join('');lastK=kv}
  else animK(kv,kf);
  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===plan)));for(const k of ['base','A','B','C']){const v=tot(new Set(PLANS[k]));document.getElementById('pv_'+k).textContent=k==='base'?'0%':'−'+Math.round(v/TH*100)+'%'}
- for(const key in ROOMS){const fr=r[key]/roomBase(key);const z=planEl.querySelector(`[data-k="${key}"]`);z.style.fill=col(fr);z.style.fillOpacity=.5;z.style.stroke=col(fr);z.classList.toggle('sel',key===sel);document.getElementById('t_'+key).textContent=Math.round(fr*100)+'%'}
+ for(const key in ROOMS){const fr=r[key]/roomBase(key);lastFr[key]=fr;planEl.querySelector(`.box[data-k="${key}"]`).classList.toggle('sel',key===sel);document.getElementById('t_'+key).textContent=Math.round(fr*100)+'%'}boxes();
  const o=ROOMS[sel],b0=roomBase(sel),now=r[sel],cut=1-now/b0;
  document.getElementById('room').innerHTML=`<h3>${tr(o,'n')}</h3><div class="tags">${o.tags.map(g=>`<span class="tag ${g.toLowerCase()}">${T.tags[g]}</span>`).join('')}</div>
  <div class="rbig"><b class="num">−${Math.round(cut*100)}%</b><span>${T.room}</span></div>
@@ -469,14 +511,14 @@ function playLabel(){playB.textContent=playing?TX().stop:TX().play;playB.classLi
 function stopPlay(){playing=false;clearTimeout(pT);playLabel()}
 function showCap(i){capEl.hidden=false;capEl.innerHTML=`<span>${TX().caps[i]}</span><span class="dots">${[0,1,2,3].map(j=>`<i class="${j<=i?'on':''}"></i>`).join('')}</span>`}
 playB.addEventListener('click',()=>{if(playing){stopPlay();return}
- playing=true;playLabel();sel='th';document.querySelector('.pick').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
+ playing=true;playLabel();sel='th';if(view!=='3')setView('3');document.querySelector('.pick').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
  const seq=['base','A','B','C'];let i=0;
  const next=()=>{if(!playing)return;plan=seq[i];on=new Set(PLANS[plan]);render();showCap(i);i++;if(i<seq.length)pT=setTimeout(next,i===1?4400:6400);else{pT=setTimeout(()=>{stopPlay()},1600)}};
  pT=setTimeout(next,RM?0:500)});
 const ro=new ResizeObserver(()=>drawMacc(maccRows));ro.observe(svg);
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{stopPlay();capEl.hidden=true;plan=b.dataset.p;if(plan!=='custom')on=new Set(PLANS[plan]);render()}));
-planEl.addEventListener('click',e=>{const z=e.target.closest('.zone');if(z){sel=z.dataset.k;render()}});
-planEl.addEventListener('keydown',e=>{const z=e.target.closest('.zone');if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=z.dataset.k;render()}});
+planEl.addEventListener('click',e=>{if(dragMoved){dragMoved=false;return}const z=e.target.closest('.box');if(z){sel=z.dataset.k;render()}});
+planEl.addEventListener('keydown',e=>{const z=e.target.closest('.box');if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=z.dataset.k;render()}});
 document.getElementById('mt').addEventListener('change',e=>{const m=e.target.dataset.m;if(!m)return;stopPlay();capEl.hidden=true;e.target.checked?on.add(m):on.delete(m);plan='custom';for(const p of ['base','A','B','C'])if(PLANS[p].length===on.size&&PLANS[p].every(x=>on.has(x)))plan=p;render()});
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;render()}));
 const tar=document.getElementById('tar');tar.addEventListener('input',()=>{tariff=+tar.value;render()});
@@ -484,6 +526,7 @@ try{const s=JSON.parse(localStorage.getItem('f6plan2')||'null');if(s){plan=s.pla
 const thmB=document.getElementById('thm');
 let theme=(()=>{try{return localStorage.getItem('f6theme')}catch(e){return null}})()||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 function setTheme(){document.documentElement.dataset.theme=theme;thmB.textContent=theme==='dark'?'☀︎':'☾';thmB.setAttribute('aria-label',theme==='dark'?'Light mode':'Dark mode');thmB.title=thmB.getAttribute('aria-label');try{localStorage.setItem('f6theme',theme)}catch(e){}}
+setView('2');
 thmB.addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';setTheme();drawMacc(maccRows)});setTheme();
 render();
 }
