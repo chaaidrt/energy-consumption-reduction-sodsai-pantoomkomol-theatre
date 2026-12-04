@@ -202,6 +202,7 @@ html[lang=en] .bi [lang=th],html[lang=th] .bi [lang=en]{display:none!important}
 .goal{display:flex;gap:18px;align-items:center}.goal .pbig{color:var(--teal);margin:0}.goal p{margin:0}
 .wclose{margin-top:18px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px 'Kanit',sans-serif;cursor:pointer}
 @media(max-width:760px){.pains,.hyps{grid-template-columns:minmax(0,1fr)}.goal{flex-direction:column;align-items:flex-start}.why summary{padding:16px}.why .act{display:none}.wbody{padding:4px 16px 20px}}
+.tarbox{display:inline-flex;align-items:center;gap:6px}#tarn{width:6.2em;min-height:40px;padding:4px 8px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:600 16px 'IBM Plex Sans Thai',sans-serif;font-variant-numeric:tabular-nums}#tarn:focus{border-color:var(--mag);outline:none}
 /* green theatre */
 .green{background:light-dark(#0f3b39,#06201f);color:#eafaf7}
 .green .act{color:var(--saf);border-color:var(--saf)}
@@ -301,7 +302,7 @@ footer a{color:#fff}
 <div class="lower">
 <section class="card">
 <h3 data-t="meas"></h3>
-<div class="ctl"><label for="tar" data-t="tariff"></label><input type="range" id="tar" min="4" max="7" step="0.01" value="6.4"><span class="num" id="tarv"></span></div>
+<div class="ctl"><label for="tar" data-t="tariff"></label><input type="range" id="tar" min="0" max="10" step="0.01" value="6.4"><span class="tarbox"><input type="number" id="tarn" min="0" max="10" step="0.01" value="6.4" inputmode="decimal" aria-label="Tariff THB/kWh"><span class="num" id="tarv"></span></span></div>
 <div class="scroll"><table id="mt"></table></div>
 <p class="note" data-t="note1"></p>
 </section>
@@ -341,7 +342,7 @@ const ROOMS={
   note:'จองจริง 105.5 ชม. + pre-cool 12 ชม./เดือน · กระจกทิศตะวันตก 6 × 4 ม.',note_en:'Booked 105.5 h + 12 h pre-cool/month · 6 × 4 m west glass.'},
  r609:{x:195,y:642,w:140,h:236,units:'2 × York FWT-30 + YCM-30 (30,000 BTU/h, 3.0 kW)',tags:['H1','H2','H3'],ms:['M1','M3','M5','M6','M7'],n:'ห้องซ้อม 609',n_en:'Rehearsal 609',
   note:'จองจริง 118 ชม. + pre-cool 13.5 ชม./เดือน',note_en:'Booked 118 h + 13.5 h pre-cool/month.'},
- rCO:{x:410,y:205,w:200,h:180,units:'2 × York FWT-30 + YCM-30',tags:['H1'],ms:['M1','M3','M5'],n:'ห้องตัดเย็บ 612',n_en:'Costume room 612',note:'แทบไม่มีการจอง (3 ชม. ใน พ.ย. 2569)',note_en:'Rarely booked (3 h in Nov 2569).'},
+ rCO:{x:410,y:205,w:200,h:180,units:'2 × York FWT-30 + YCM-30',tags:['H1','H2'],ms:['M1','M3','M5'],n:'ห้องตัดเย็บ 612',n_en:'Costume room 612',note:'แทบไม่มีการจอง (3 ชม. ใน พ.ย. 2569)',note_en:'Rarely booked (3 h in Nov 2569).'},
  rMU:{x:410,y:452,w:200,h:238,units:'2 × York FWT-30 + YCM-30',tags:['H1','H2'],ms:['M1','M3','M5'],n:'ห้องแต่งตัว',n_en:'Dressing room',note:'จองจริง 29 ชม. + pre-cool 5.5 ชม./เดือน',note_en:'Booked 29 h + 5.5 h pre-cool/month.'}
 };
 for(const k in ROOMS)if(!ROOMS[k].cop){ROOMS[k].cop='3.08 (พิกัด) → 1.02 (ปัจจุบัน) → 5.5 (ใหม่)';ROOMS[k].cop_en='3.08 rated → 1.02 now → 5.5 new'}
@@ -374,7 +375,7 @@ th:{brand:'ศูนย์ศิลปการละครสดใส พั�
  stp:[['Basic','Plan A · ธ.ค. 2569','ตั้ง SOP และซีลรอยรั่ว ไม่ต้องรองบ','−1.8%'],['Intermediate','Plan B · ปีงบ 2570','คุม FA, ติดเซนเซอร์, เปลี่ยนแอร์ติดผนัง ผ่านเป้า SMART 15%','−19%'],['Advanced','Plan C · ปีงบ 2571','เปลี่ยน AHU + FA และติดฟิล์ม มุ่งสู่ net zero','−40%']],
  disc:'การจับคู่ Plan กับระดับ Basic / Intermediate / Advanced ทีมเทียบเคียงเอง ไม่ใช่การรับรองอย่างเป็นทางการ อ่านเกณฑ์ได้ที่',
  foot:'ฐาน: บิลค่าไฟ FY2025 191,536 kWh/ปี · ไฟแอร์ 121,251 kWh/ปี (AHU 69,140 · FA 16,110 · แอร์ติดผนัง 36,000) · EF 0.4750 kgCO₂/kWh · แบ่งไฟแอร์ติดผนังรายห้องตามชั่วโมงจอง พ.ย. 2569 · COP จากป้ายเครื่อง แค็ตตาล็อก และ Siam Daikin (มิ.ย. 2026) · ผังพื้น 1:100 · ภาพ: การแสดงที่ศูนย์ศิลปการละครสดใส พันธุมโกมล',
- tBase:'วันนี้แอร์ใช้ไฟ 63% ของทั้งโรงละคร',mix:'มาตรการที่เลือก',cuts:'ลดไฟทั้งโรงละครได้',k:['ไฟแอร์ที่เหลือ','ประหยัดต่อปี','ลดไฟทั้งโรงละคร','ประหยัดเงิน','ลด CO₂','เงินลงทุน','คืนทุน'],thb:'บาท',yr:'ปี',per:'/ปี',tags:{H1:'H1 COP ต่ำ',H2:'H2 เปิดแอร์ตอนว่าง',H3:'H3 ร้อนผ่านกระจก'},room:'ไฟแอร์ของห้องนี้',units:'แอร์',find:'สิ่งที่พบ',on:'ทำ',off:'ไม่ทำ',th:['มาตรการ','เงินลงทุน (บาท)','kWh/ปี','คืนทุน','MAC บาท/t'],cut:'ตัด',pick:'เลือกมาตรการอย่างน้อย 1 ข้อ'},
+ tBase:'วันนี้แอร์ใช้ไฟ 63% ของทั้งโรงละคร',mix:'มาตรการที่เลือก',cuts:'ลดไฟทั้งโรงละครได้',k:['ไฟแอร์ที่เหลือ','ประหยัดต่อปี','ลดไฟทั้งโรงละคร','ประหยัดเงิน','ลด CO₂','เงินลงทุน','คืนทุน'],thb:'บาท',yr:'ปี',per:'/ปี',tags:{H1:'H1 COP ต่ำ',H2:'H2 เปิดแอร์เกินเวลา',H3:'H3 ร้อนผ่านกระจก'},room:'ไฟแอร์ของห้องนี้',units:'แอร์',find:'สิ่งที่พบ',on:'ทำ',off:'ไม่ทำ',th:['มาตรการ','เงินลงทุน (บาท)','kWh/ปี','คืนทุน','MAC บาท/t'],cut:'ตัด',pick:'เลือกมาตรการอย่างน้อย 1 ข้อ'},
 en:{brand:'Sodsai Pantoomkomol Centre for Dramatic Arts · Floor 6',hero:'Same stage, same comfort, <span>63% less AC power</span>',heroP:'Capstone 2107491 traced where the 14 AC units on floor 6 waste power, then planned three realistic steps, from better habits to new equipment.',cta:'Explore the floor plan ↓',
  st:['AC kWh saved per year','THB saved per year','CO₂ avoided per year','Of the theatre’s electricity'],
  act1:'Act I',probT:'63% of the theatre’s power goes to AC, and three things waste it',probP:'AC uses 121,251 of 191,536 kWh a year. We tested three hypotheses and all three hold.',
@@ -389,7 +390,7 @@ en:{brand:'Sodsai Pantoomkomol Centre for Dramatic Arts · Floor 6',hero:'Same s
  stp:[['Basic','Plan A · Dec 2569','SOP and seals, no budget needed','−1.8%'],['Intermediate','Plan B · FY2570','FA control, sensors and new wall units; beats the 15% SMART target','−19%'],['Advanced','Plan C · FY2571','New AHU + FA and window film, on the way to net zero','−40%']],
  disc:'Matching our plans to Basic / Intermediate / Advanced is the team’s own comparison, not an official certification. Criteria:',
  foot:'Baseline: FY2025 bill 191,536 kWh/yr, AC 121,251 kWh/yr (AHU 69,140 · FA 16,110 · wall units 36,000). EF 0.4750 kgCO₂/kWh. Wall-unit kWh split by Nov 2569 booking hours; COP from nameplates, catalogues and Siam Daikin (Jun 2026). Floor plan 1:100. Photo: a production at Sodsai Pantoomkomol Centre.',
- tBase:'Today the AC uses 63% of the theatre’s electricity',mix:'This mix',cuts:'cuts theatre electricity by',k:['AC electricity left','Saved per year','Theatre bill cut','Money saved','CO₂ avoided','Investment','Payback'],thb:'THB',yr:'yr',per:'/yr',tags:{H1:'H1 low COP',H2:'H2 idle AC',H3:'H3 glass heat'},room:'AC power in this room',units:'Units',find:'Finding',on:'on',off:'off',th:['Measure','Cost THB','kWh/yr','Payback','MAC THB/t'],cut:'cut',pick:'Pick a measure'}};
+ tBase:'Today the AC uses 63% of the theatre’s electricity',mix:'This mix',cuts:'cuts theatre electricity by',k:['AC electricity left','Saved per year','Theatre bill cut','Money saved','CO₂ avoided','Investment','Payback'],thb:'THB',yr:'yr',per:'/yr',tags:{H1:'H1 low COP',H2:'H2 AC overrun',H3:'H3 glass heat'},room:'AC power in this room',units:'Units',find:'Finding',on:'on',off:'off',th:['Measure','Cost THB','kWh/yr','Payback','MAC THB/t'],cut:'cut',pick:'Pick a measure'}};
 const TX=()=>S[lang];const tr=(o,k)=>lang==='en'&&o[k+'_en']?o[k+'_en']:o[k];
 const f0=n=>Math.round(n).toLocaleString('en-US');
 const f1=n=>n.toLocaleString('en-US',{maximumFractionDigits:1,minimumFractionDigits:1});
@@ -456,7 +457,7 @@ function statics(){
  document.getElementById('pillars').innerHTML=T.pil.map((p,i)=>`<div class="pill${p[3].length?'':' out'}"><h3>${p[0]}</h3><div class="sub">${p[1]} · ${p[2]}</div><ul>${p[3].length?p[3].map(id=>{const m=M.find(x=>x.id===id);return`<li><span class="pl p${m.p}">${id}</span><span>${tr(m,'n')}</span></li>`}).join(''):T.prodIdea.map(t=>`<li><span class="pl pX">+</span><span>${t}</span></li>`).join('')}</ul></div>`).join('');
  document.getElementById('steps').innerHTML=T.stp.map(s=>`<div class="step"><div class="dot"></div><h3>${s[0]}</h3><div class="when">${s[1]}</div><div class="fig2 num">${s[3]}</div><p>${s[2]}</p></div>`).join('');
  if(typeof playLabel==='function'&&playB)playLabel();
- document.getElementById('tarv').textContent=tariff.toFixed(2)+' '+T.thb+'/kWh';
+ document.getElementById('tarv').textContent=T.thb+'/kWh';{const n=document.getElementById('tarn');if(document.activeElement!==n)n.value=tariff.toFixed(2)}
 }
 function render(){
  const T=TX();statics();
@@ -480,7 +481,7 @@ function render(){
  <dl><dt>${T.units}</dt><dd>${o.units}</dd><dt>COP</dt><dd>${tr(o,'cop')}</dd><dt>${T.find}</dt><dd>${tr(o,'note')}</dd></dl>
  <ul class="ms">${o.ms.map(id=>{const m=M.find(x=>x.id===id);return`<li class="${on.has(id)?'':'off'}"><span><span class="pl p${m.p}">${id}</span> ${tr(m,'n')}</span><span>${on.has(id)?T.on:T.off}</span></li>`}).join('')}</ul>`;
  const rows=M.map(m=>{const s=sav[m.id],tt=s*EF/1000;return{...m,s,t:tt,mac:(m.c*crf(m.life)-s*tariff)/tt,pb:m.c/(s*tariff)}});
- document.getElementById('mt').innerHTML=`<thead><tr><th class="l"></th><th class="l">${T.th[0]}</th><th class="hide-s">${T.th[1]}</th><th>${T.th[2]}</th><th>${T.th[3]}</th><th class="hide-s">${T.th[4]}</th></tr></thead><tbody>${rows.map(m=>{const v=m.cut||on.has(m.id);return`<tr class="${m.cut?'cut':''}"><td class="l"><input type="checkbox" id="c_${m.id}" data-m="${m.id}" ${on.has(m.id)?'checked':''} ${m.cut?'disabled':''} aria-label="${m.id}"></td><td class="l"><span class="pl p${m.p}">${m.cut?T.cut:m.p}</span> <b>${m.id}</b> ${tr(m,'n')}</td><td class="num hide-s">${f0(m.c)}</td><td class="num">${v?f0(m.s):'—'}</td><td class="num">${v?f1(m.pb)+' '+T.yr:'—'}</td><td class="num hide-s">${v?f0(m.mac):'—'}</td></tr>`}).join('')}</tbody>`;
+ document.getElementById('mt').innerHTML=`<thead><tr><th class="l"></th><th class="l">${T.th[0]}</th><th class="hide-s">${T.th[1]}</th><th>${T.th[2]}</th><th>${T.th[3]}</th><th class="hide-s">${T.th[4]}</th></tr></thead><tbody>${rows.map(m=>{const v=m.cut||on.has(m.id);return`<tr class="${m.cut?'cut':''}"><td class="l"><input type="checkbox" id="c_${m.id}" data-m="${m.id}" ${on.has(m.id)?'checked':''} ${m.cut?'disabled':''} aria-label="${m.id}"></td><td class="l"><span class="pl p${m.p}">${m.cut?T.cut:m.p}</span> <b>${m.id}</b> ${tr(m,'n')}</td><td class="num hide-s">${f0(m.c)}</td><td class="num">${v?f0(m.s):'—'}</td><td class="num">${v&&isFinite(m.pb)?f1(m.pb)+' '+T.yr:'—'}</td><td class="num hide-s">${v?f0(m.mac):'—'}</td></tr>`}).join('')}</tbody>`;
  drawMacc(rows.filter(m=>!m.cut&&on.has(m.id)));
  document.getElementById('cmp').innerHTML=[[T.base,'base'],['Plan A','A'],['Plan A+B','B'],['Plan A+B+C','C']].map(([n,k])=>{const v=AC-tot(new Set(PLANS[k]));return`<div class="cr${k===plan?' on':''}"><b>${n}</b><span class="t"><i style="width:${v/AC*100}%"></i></span><span class="num">${f0(v)} kWh</span></div>`}).join('');
  try{localStorage.setItem('f6plan2',JSON.stringify({plan,on:[...on],sel,tariff,lang}))}catch(e){}
@@ -521,7 +522,7 @@ planEl.addEventListener('click',e=>{if(dragMoved){dragMoved=false;return}const z
 planEl.addEventListener('keydown',e=>{const z=e.target.closest('.box');if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=z.dataset.k;render()}});
 document.getElementById('mt').addEventListener('change',e=>{const m=e.target.dataset.m;if(!m)return;stopPlay();capEl.hidden=true;e.target.checked?on.add(m):on.delete(m);plan='custom';for(const p of ['base','A','B','C'])if(PLANS[p].length===on.size&&PLANS[p].every(x=>on.has(x)))plan=p;render()});
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;render()}));
-const tar=document.getElementById('tar');tar.addEventListener('input',()=>{tariff=+tar.value;render()});
+const tar=document.getElementById('tar'),tarn=document.getElementById('tarn');tar.addEventListener('input',()=>{tariff=+tar.value;render()});tarn.addEventListener('input',()=>{const v=parseFloat(tarn.value);if(isNaN(v))return;tariff=Math.max(0,Math.min(10,v));tar.value=tariff;render()});tarn.addEventListener('change',()=>{const v=parseFloat(tarn.value);tariff=isNaN(v)?tariff:Math.max(0,Math.min(10,v));tarn.value=tariff.toFixed(2);tar.value=tariff;render()});
 try{const s=JSON.parse(localStorage.getItem('f6plan2')||'null');if(s){plan=s.plan;on=new Set(s.on);sel=s.sel;tariff=s.tariff;lang=s.lang||'th';tar.value=tariff}}catch(e){}
 const thmB=document.getElementById('thm');
 let theme=(()=>{try{return localStorage.getItem('f6theme')}catch(e){return null}})()||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
